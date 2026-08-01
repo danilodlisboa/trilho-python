@@ -22,16 +22,25 @@ def get_link_id(link_obj) -> str:
         return str(link_obj.ref.id)
     return str(link_obj)
 
-async def get_user_boards(user: User) -> list[Board]:
+async def get_user_boards(user: User) -> tuple[list[Board], list[Board]]:
     boards = await Board.find_all().to_list()
     user_boards = []
+    pending_boards = []
+    user_email = user.email.lower()
     for b in boards:
         await b.fetch_all_links()
         is_owner = b.owner_id and str(b.owner_id.id) == str(user.id)
         is_member = any(str(m.id) == str(user.id) for m in b.member_ids if m)
         if is_owner or is_member:
             user_boards.append(b)
-    return user_boards
+        else:
+            has_pending = any(
+                inv.email.lower() == user_email and inv.status == "pending"
+                for inv in b.invitations
+            )
+            if has_pending:
+                pending_boards.append(b)
+    return user_boards, pending_boards
 
 @router.get("/", response_class=HTMLResponse)
 async def root_redirect():
@@ -39,9 +48,11 @@ async def root_redirect():
 
 @router.get("/dashboard", response_class=HTMLResponse)
 async def dashboard(request: Request, current_user: User = Depends(get_current_user_web)):
-    user_boards = await get_user_boards(current_user)
+    user_boards, pending_boards = await get_user_boards(current_user)
     if user_boards:
         return RedirectResponse(url=f"/board/{user_boards[0].id}", status_code=status.HTTP_303_SEE_OTHER)
+    if pending_boards:
+        return RedirectResponse(url=f"/board/{pending_boards[0].id}", status_code=status.HTTP_303_SEE_OTHER)
     
     # If no boards, create a default board for user
     board = Board(
@@ -75,7 +86,12 @@ async def get_board_view(
         return RedirectResponse(url="/dashboard", status_code=status.HTTP_303_SEE_OTHER)
     
     await board.fetch_all_links()
-    user_boards = await get_user_boards(current_user)
+    is_owner = board.owner_id and str(board.owner_id.id) == str(current_user.id)
+    is_member = any(str(m.id) == str(current_user.id) for m in board.member_ids if m)
+    if not is_owner and not is_member:
+        return RedirectResponse(url="/dashboard", status_code=status.HTTP_303_SEE_OTHER)
+
+    user_boards, pending_boards = await get_user_boards(current_user)
     
     # Retrieve columns & cards for this board
     columns = await Column.find(Column.board_id.id == board.id).sort(Column.order).to_list()
@@ -103,8 +119,13 @@ async def get_board_view(
             "count": len(col_cards)
         })
 
-    # Available team members for assignment
-    all_users = await User.find_all().to_list()
+    # Available accepted team members for assignment
+    allowed_assignees = []
+    if board.owner_id:
+        allowed_assignees.append(board.owner_id)
+    for m in board.member_ids:
+        if m and not any(str(u.id) == str(m.id) for u in allowed_assignees):
+            allowed_assignees.append(m)
 
     return templates.TemplateResponse(
         request=request,
@@ -113,8 +134,9 @@ async def get_board_view(
             "current_user": current_user,
             "active_board": board,
             "user_boards": user_boards,
+            "pending_boards": pending_boards,
             "columns_data": columns_data,
-            "all_users": all_users,
+            "all_users": allowed_assignees,
             "search_query": q or "",
             "selected_priority": priority or "all",
             "selected_assignee": assignee_id or "all",
@@ -192,7 +214,7 @@ async def create_board_web(
 
     return RedirectResponse(url=f"/board/{board.id}", status_code=status.HTTP_303_SEE_OTHER)
 
-# Edit Board Title
+# Edit Board Title (Board Owner Only)
 @router.post("/board/{board_id}/title")
 async def update_board_title_web(
     board_id: str,
@@ -204,11 +226,15 @@ async def update_board_title_web(
     except Exception:
         raise HTTPException(status_code=404, detail="Board not found")
     
+    await board.fetch_all_links()
+    if str(board.owner_id.id) != str(current_user.id):
+        raise HTTPException(status_code=403, detail="Only board owner can edit this board")
+
     board.title = title
     await board.save()
     return HTMLResponse(content=f'<h1 class="text-xl font-bold text-slate-100 cursor-pointer" hx-get="/board/{board_id}" hx-target="body">{board.title}</h1>')
 
-# Update Board Settings
+# Update Board Settings (Board Owner Only)
 @router.post("/board/{board_id}/settings")
 async def update_board_settings_web(
     board_id: str,
@@ -221,18 +247,122 @@ async def update_board_settings_web(
     except Exception:
         raise HTTPException(status_code=404, detail="Board not found")
     
+    await board.fetch_all_links()
+    if str(board.owner_id.id) != str(current_user.id):
+        raise HTTPException(status_code=403, detail="Only board owner can edit this board")
+
     board.title = title
     board.description = description
     await board.save()
     return RedirectResponse(url=f"/board/{board_id}", status_code=status.HTTP_303_SEE_OTHER)
 
-# Delete Board Web
+# Invite Member Web Action
+@router.post("/board/{board_id}/invite")
+async def invite_member_web(
+    request: Request,
+    board_id: str,
+    email: str = Form(...),
+    current_user: User = Depends(get_current_user_web)
+):
+    try:
+        board = await Board.get(PydanticObjectId(board_id))
+    except Exception:
+        raise HTTPException(status_code=404, detail="Board not found")
+
+    await board.fetch_all_links()
+    if str(board.owner_id.id) != str(current_user.id):
+        raise HTTPException(status_code=403, detail="Only board owner can send invitations")
+
+    normalized_email = email.strip().lower()
+    
+    is_owner = board.owner_id and board.owner_id.email.lower() == normalized_email
+    is_member = any(m and m.email.lower() == normalized_email for m in board.member_ids)
+    is_pending = any(inv.email.lower() == normalized_email and inv.status == "pending" for inv in board.invitations)
+
+    if not is_owner and not is_member and not is_pending:
+        from app.models.board import BoardInvitation
+        board.invitations.append(BoardInvitation(email=normalized_email, status="pending", invited_by=str(current_user.id)))
+        await board.save()
+
+    return RedirectResponse(url=f"/board/{board_id}", status_code=status.HTTP_303_SEE_OTHER)
+
+# Accept Invitation Web Action
+@router.post("/board/{board_id}/invitations/accept")
+async def accept_invitation_web(
+    board_id: str,
+    current_user: User = Depends(get_current_user_web)
+):
+    try:
+        board = await Board.get(PydanticObjectId(board_id))
+    except Exception:
+        raise HTTPException(status_code=404, detail="Board not found")
+
+    await board.fetch_all_links()
+    user_email = current_user.email.lower()
+    for inv in board.invitations:
+        if inv.email.lower() == user_email and inv.status == "pending":
+            inv.status = "accepted"
+            break
+            
+    if not any(str(m.id) == str(current_user.id) for m in board.member_ids if m):
+        board.member_ids.append(current_user)
+
+    await board.save()
+    return RedirectResponse(url=f"/board/{board_id}", status_code=status.HTTP_303_SEE_OTHER)
+
+# Decline Invitation Web Action
+@router.post("/board/{board_id}/invitations/decline")
+async def decline_invitation_web(
+    board_id: str,
+    current_user: User = Depends(get_current_user_web)
+):
+    try:
+        board = await Board.get(PydanticObjectId(board_id))
+    except Exception:
+        raise HTTPException(status_code=404, detail="Board not found")
+
+    user_email = current_user.email.lower()
+    board.invitations = [
+        inv for inv in board.invitations
+        if not (inv.email.lower() == user_email and inv.status == "pending")
+    ]
+    await board.save()
+    return RedirectResponse(url="/dashboard", status_code=status.HTTP_303_SEE_OTHER)
+
+# Remove Member / Cancel Invitation Web Action
+@router.delete("/board/{board_id}/members/{identifier}")
+async def remove_member_web(
+    board_id: str,
+    identifier: str,
+    current_user: User = Depends(get_current_user_web)
+):
+    try:
+        board = await Board.get(PydanticObjectId(board_id))
+    except Exception:
+        raise HTTPException(status_code=404, detail="Board not found")
+
+    await board.fetch_all_links()
+    if str(board.owner_id.id) != str(current_user.id):
+        raise HTTPException(status_code=403, detail="Only board owner can remove members")
+
+    if identifier != str(board.owner_id.id):
+        board.member_ids = [m for m in board.member_ids if m and str(m.id) != identifier and m.email.lower() != identifier.lower()]
+        board.invitations = [inv for inv in board.invitations if inv.id != identifier and inv.email.lower() != identifier.lower()]
+        await board.save()
+
+    return Response(headers={"HX-Redirect": f"/board/{board_id}"})
+
+# Delete Board Web (Board Owner Only)
 @router.delete("/board/{board_id}")
 async def delete_board_web(board_id: str, current_user: User = Depends(get_current_user_web)):
     try:
         board = await Board.get(PydanticObjectId(board_id))
     except Exception:
         raise HTTPException(status_code=404, detail="Board not found")
+    
+    await board.fetch_all_links()
+    if str(board.owner_id.id) != str(current_user.id):
+        raise HTTPException(status_code=403, detail="Only board owner can delete this board")
     
     columns = await Column.find(Column.board_id.id == board.id).to_list()
     for col in columns:
@@ -319,7 +449,13 @@ async def card_modal_web(request: Request, card_id: str, current_user: User = De
     board = card.board_id
     await board.fetch_all_links()
     
-    all_users = await User.find_all().to_list()
+    # Strictly filter confirmed board members ONLY: owner + accepted member_ids
+    confirmed_members = []
+    if board.owner_id:
+        confirmed_members.append(board.owner_id)
+    for m in board.member_ids:
+        if m and not any(str(u.id) == str(m.id) for u in confirmed_members):
+            confirmed_members.append(m)
 
     completed_count = sum(1 for item in card.checklist if item.completed)
     total_count = len(card.checklist)
@@ -331,7 +467,7 @@ async def card_modal_web(request: Request, card_id: str, current_user: User = De
         context={
             "card": card,
             "board": board,
-            "all_users": all_users,
+            "all_users": confirmed_members,
             "completed_count": completed_count,
             "total_count": total_count,
             "progress_percentage": progress_percentage,
@@ -373,8 +509,19 @@ async def update_card_web(
             card.assignee_id = None
         else:
             try:
-                card.assignee_id = await User.get(PydanticObjectId(assignee_id))
+                candidate = await User.get(PydanticObjectId(assignee_id))
             except Exception:
+                candidate = None
+            if candidate:
+                board = card.board_id
+                await board.fetch_all_links()
+                is_owner = board.owner_id and str(board.owner_id.id) == str(candidate.id)
+                is_member = any(str(m.id) == str(candidate.id) for m in board.member_ids if m)
+                if is_owner or is_member:
+                    card.assignee_id = candidate
+                else:
+                    raise HTTPException(status_code=400, detail="Assignee must be an accepted board member")
+            else:
                 card.assignee_id = None
 
     await card.save()

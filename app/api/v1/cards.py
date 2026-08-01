@@ -49,6 +49,12 @@ async def card_to_out(card: Card) -> CardOut:
         created_at=card.created_at
     )
 
+async def is_valid_assignee(board: Board, user: User) -> bool:
+    await board.fetch_all_links()
+    is_owner = board.owner_id and str(board.owner_id.id) == str(user.id)
+    is_accepted_member = any(str(m.id) == str(user.id) for m in board.member_ids if m)
+    return is_owner or is_accepted_member
+
 @router.post("/", response_model=CardOut, status_code=status.HTTP_201_CREATED)
 async def create_card(card_in: CardCreate, current_user: User = Depends(get_current_user)):
     """Creates a new card in a specified column."""
@@ -67,6 +73,9 @@ async def create_card(card_in: CardCreate, current_user: User = Depends(get_curr
             assignee = await User.get(PydanticObjectId(card_in.assignee_id))
         except Exception:
             assignee = None
+        if assignee:
+            if not await is_valid_assignee(board, assignee):
+                raise HTTPException(status_code=400, detail="Assignee must be an accepted board member")
 
     existing_cards = await Card.find(Card.column_id.id == col.id).to_list()
     next_order = len(existing_cards)
@@ -107,8 +116,16 @@ async def update_card(card_id: str, card_in: CardUpdate, current_user: User = De
             card.assignee_id = None
         else:
             try:
-                card.assignee_id = await User.get(PydanticObjectId(card_in.assignee_id))
+                candidate = await User.get(PydanticObjectId(card_in.assignee_id))
             except Exception:
+                candidate = None
+            if candidate:
+                board = card.board_id
+                await board.fetch_all_links()
+                if not await is_valid_assignee(board, candidate):
+                    raise HTTPException(status_code=400, detail="Assignee must be an accepted board member")
+                card.assignee_id = candidate
+            else:
                 card.assignee_id = None
     
     await card.save()

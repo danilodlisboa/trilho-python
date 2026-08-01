@@ -133,3 +133,51 @@ async def test_card_internal_props_checklist(async_client: AsyncClient):
     assert delete_item_res.status_code == 200
     final_card = delete_item_res.json()
     assert len(final_card["checklist"]) == 0
+
+@pytest.mark.asyncio
+async def test_card_assignee_restriction(async_client: AsyncClient):
+    import uuid
+    unique_email = f"non_member_{uuid.uuid4().hex[:6]}@trilho.com"
+    owner_email = f"owner_{uuid.uuid4().hex[:6]}@trilho.com"
+    headers, board_id, column_id = await setup_board_and_column(async_client, owner_email)
+
+    # Register non-member user
+    reg_res = await async_client.post("/api/v1/auth/register", json={
+        "name": "Non Member",
+        "email": unique_email,
+        "password": "password123"
+    })
+    assert reg_res.status_code == 201
+    non_member_id = reg_res.json()["id"]
+
+    # 1. Attempt to create card with non-member assignee -> 400 Bad Request
+    fail_res = await async_client.post("/api/v1/cards/", json={
+        "board_id": board_id,
+        "column_id": column_id,
+        "title": "Restricted Card",
+        "assignee_id": non_member_id
+    }, headers=headers)
+    assert fail_res.status_code == 400
+    assert "Assignee must be an accepted board member" in fail_res.json()["detail"]
+
+    # 2. Invite non-member and accept
+    await async_client.post(f"/api/v1/boards/{board_id}/invitations", json={
+        "email": unique_email
+    }, headers=headers)
+
+    login_non_member = await async_client.post("/api/v1/auth/login", data={
+        "username": unique_email,
+        "password": "password123"
+    })
+    non_member_headers = {"Authorization": f"Bearer {login_non_member.json()['access_token']}"}
+    await async_client.post(f"/api/v1/boards/{board_id}/invitations/accept", headers=non_member_headers)
+
+    # 3. Create card with accepted member assignee -> 201 Created
+    success_res = await async_client.post("/api/v1/cards/", json={
+        "board_id": board_id,
+        "column_id": column_id,
+        "title": "Allowed Card",
+        "assignee_id": non_member_id
+    }, headers=headers)
+    assert success_res.status_code == 201
+    assert success_res.json()["assignee"]["id"] == non_member_id

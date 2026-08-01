@@ -9,7 +9,7 @@ Chronological record of major technical milestones, architectural updates, and c
 - Defined root `AGENTS.md` and structured `docs/memory/` memory model.
 - Converted all documentation file links across `README.md` and project docs from absolute paths to relative paths.
 - Added board settings modal, inline title editing, and HTMX delete board actions in header & sidebar list.
-- Implemented and executed 13 automated unit, integration, and E2E Web tests covering Board CRUD, Card Main Props, and Card Internal Checklist Props.
+- Implemented and executed automated unit, integration, and E2E Web tests covering Board CRUD, Card Main Props, Card Internal Checklist Props, Board Invitations, and Owner Security Enforcement.
 - Fixed card modal form submission to defer updates until 'Close & Save' click, and added HTTP 303 fallback for non-HTMX form submissions.
 - Created `tools/` package: moved database seed script to [`tools/seed.py`](tools/seed.py) and added database cleanup script [`tools/clean.py`](tools/clean.py).
 - Configured production multi-stage [`Dockerfile`](Dockerfile), [`.dockerignore`](.dockerignore), non-root user execution, and remote tools execution block (`ENVIRONMENT=production`).
@@ -31,5 +31,13 @@ Chronological record of major technical milestones, architectural updates, and c
   - Disabled OpenAPI Swagger UI (`/docs`) and ReDoc (`/redoc`) in production.
   - Conditionally excluded `/api/v1/seed` endpoint in production environments.
   - Fixed Dockerfile `HEALTHCHECK` command to properly import `os` and verify `/login` route.
+  - **Enforced Strict Board Owner Authorization in Backend & Frontend**: `PUT /api/v1/boards/{id}`, `DELETE /api/v1/boards/{id}`, `/board/{id}/title`, `/board/{id}/settings`, `/board/{id}` delete, and member removal endpoints strictly require board owner identity (`str(board.owner_id.id) == str(current_user.id)`), blocking non-owner members (`403 Forbidden`). Enforced board access check on `get_board`. On the frontend UI ([`app/templates/board/index.html`](app/templates/board/index.html)), the editable title form, settings button, and delete buttons in the header, sidebar, and settings modal are conditionally rendered ONLY for the board owner; non-owners see static title text and a "View Board Members" button.
+  - **Strict Card Assignee Filtering**: Enforced that only confirmed/accepted board members (owner + accepted `member_ids`) are passed to [`card_modal.html`](app/templates/partials/card_modal.html) and header filter dropdowns, and validated on card creation/update endpoints (`400 Bad Request` if unconfirmed user is passed).
 - Implemented UX Drag-to-Scroll Canvas Panning: clicking and dragging empty canvas space smooth-scrolls horizontal and vertical board views (`scrollLeft` / `scrollTop`) with `cursor-grab` visual feedback.
 - Implemented Flexible Vertical Column Heights: columns scale dynamically (`h-fit max-h-full items-start`) based on card count, with internal vertical scrolling capping at viewport height.
+- Implemented Board User Invitation Management System:
+  - Added `BoardInvitation` model embedded in `Board` (`invitations: List[BoardInvitation]`).
+  - Implemented owner invitation workflow via email in Board Settings Modal.
+  - Added pending user tags (`'pending'`) and email display for unconfirmed invitees.
+  - Implemented "Pending Invitations" sidebar list for invited users with Accept / Decline form actions.
+  - Added owner ability to remove members or cancel pending invitations.

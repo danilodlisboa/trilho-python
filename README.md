@@ -23,14 +23,15 @@ The project includes a **decoupled REST API** (`/api/v1/...`) with auto-generate
 ## 📋 Features & Capabilities
 
 - 🔐 **Authentication & Security Hardening:** User registration, login, JWT session generation, `secure` cookies (`secure=_is_production`), `CORSMiddleware`, strict `SECRET_KEY` validation on startup, and disabled Swagger docs in production.
-- 🗄️ **MongoDB Schemas:** Single database engine with collections for `users`, `boards`, `columns`, `cards`, and embedded `checklist` items configured with `certifi` TLS CA bundles for cloud Atlas clusters.
+- 🗄️ **MongoDB Schemas:** Single database engine with collections for `users`, `boards`, `columns`, `cards`, and embedded `checklist` / `invitations` items configured with `certifi` TLS CA bundles for cloud Atlas clusters.
+- 💌 **User Invitations System:** Invite members by email, pending invitation tags (`'pending'`), sidebar pending invitations list with Accept / Decline flow, owner member management, and strict card assignee validation.
 - 🔌 **Decoupled REST API:** Standalone REST endpoints (`/api/v1/...`) with interactive Swagger docs at `http://127.0.0.1:8000/docs` (in development).
 - 🎛️ **Main Kanban Board:** Dynamic column CRUD, flexible vertical column heights (`h-fit max-h-full`), card counters, and quick card creation.
 - 🖱️ **Optimistic Drag-and-Drop:** Move cards between columns and reorder using Sortable.js + HTMX background updates.
 - 🖐️ **Drag-to-Scroll Canvas Panning:** Click and drag on empty canvas space to pan horizontal and vertical board views with `cursor-grab` visual feedback.
 - 🔍 **Real-Time Filters & Search:** Dynamic card filtering by title, description, priority (High/Medium/Low), and assignee.
-- 📝 **Card Detail Modal:** Inline title & description editing, priority selector, due date picker, interactive checklist with live progress bar ("2/5 completed"), assignee selector, and deletion modal.
-- 📑 **Sidebar Navigation:** "Trilho" logo, board switching, "Create New Board" modal, and active board team member listing.
+- 📝 **Card Detail Modal:** Inline title & description editing, priority selector, due date picker, interactive checklist with live progress bar ("2/5 completed"), assignee selector (restricted to accepted members), and deletion modal.
+- 📑 **Sidebar Navigation:** "Trilho" logo, board switching, "Pending Invitations" section, "Create New Board" modal, and active board team member listing.
 
 ---
 
@@ -91,7 +92,7 @@ uv run pytest --cov=app --cov-report=term-missing
 
 ## 📚 Project Documentation
 Detailed technical documentation is available under `docs/`:
-- [`docs/01_ARCHITECTURE.md`](docs/01_ARCHITECTURE.md): System design, decoupled REST API, canvas drag-to-scroll, and HTMX layer.
-- [`docs/02_DATABASE.md`](docs/02_DATABASE.md): MongoDB schema specs, Beanie ODM documents, and indexing.
+- [`docs/01_ARCHITECTURE.md`](docs/01_ARCHITECTURE.md): System design, decoupled REST API, user invitations, canvas drag-to-scroll, and HTMX layer.
+- [`docs/02_DATABASE.md`](docs/02_DATABASE.md): MongoDB schema specs, Beanie ODM documents, BoardInvitation model, and indexing.
 - [`docs/03_AUTHENTICATION.md`](docs/03_AUTHENTICATION.md): Security implementation, JWT, secure cookies, and production hardening.
 - [`docs/GETTING_STARTED.md`](docs/GETTING_STARTED.md): Step-by-step developer setup guide.
