@@ -22,11 +22,12 @@ The project includes a **decoupled REST API** (`/api/v1/...`) with auto-generate
 
 ## 📋 Features & Capabilities
 
-- 🔐 **Authentication & Security:** User registration, login, JWT session generation, protected routes, and user header profiles.
-- 🗄️ **MongoDB Schemas:** Single database engine with collections for `users`, `boards`, `columns`, `cards`, and embedded `checklist` items.
-- 🔌 **Decoupled REST API:** Standalone REST endpoints (`/api/v1/...`) with interactive Swagger docs at `http://127.0.0.1:8000/docs`.
-- 🎛️ **Main Kanban Board:** 4 default columns ("To Do", "In Progress", "In Review", "Done"), column CRUD, card counters, and quick creation.
+- 🔐 **Authentication & Security Hardening:** User registration, login, JWT session generation, `secure` cookies (`secure=_is_production`), `CORSMiddleware`, strict `SECRET_KEY` validation on startup, and disabled Swagger docs in production.
+- 🗄️ **MongoDB Schemas:** Single database engine with collections for `users`, `boards`, `columns`, `cards`, and embedded `checklist` items configured with `certifi` TLS CA bundles for cloud Atlas clusters.
+- 🔌 **Decoupled REST API:** Standalone REST endpoints (`/api/v1/...`) with interactive Swagger docs at `http://127.0.0.1:8000/docs` (in development).
+- 🎛️ **Main Kanban Board:** Dynamic column CRUD, flexible vertical column heights (`h-fit max-h-full`), card counters, and quick card creation.
 - 🖱️ **Optimistic Drag-and-Drop:** Move cards between columns and reorder using Sortable.js + HTMX background updates.
+- 🖐️ **Drag-to-Scroll Canvas Panning:** Click and drag on empty canvas space to pan horizontal and vertical board views with `cursor-grab` visual feedback.
 - 🔍 **Real-Time Filters & Search:** Dynamic card filtering by title, description, priority (High/Medium/Low), and assignee.
 - 📝 **Card Detail Modal:** Inline title & description editing, priority selector, due date picker, interactive checklist with live progress bar ("2/5 completed"), assignee selector, and deletion modal.
 - 📑 **Sidebar Navigation:** "Trilho" logo, board switching, "Create New Board" modal, and active board team member listing.
@@ -60,7 +61,7 @@ uv run python -m tools.seed
 ```
 *Creates default test user (`admin@trilho.com` / `password123`) and 3 demo Kanban boards.*
 
-### 4. Docker & Cloud Deployment (GCP Cloud Run / AWS / Azure / Local)
+### 4. Docker & GCP Cloud Run Deployment
 ```bash
 # Build Docker image locally
 docker build -t trilho-app .
@@ -68,19 +69,19 @@ docker build -t trilho-app .
 # Run Docker container locally using .env
 docker run -d -p 8000:8000 --env-file .env trilho-app
 
-# Deploy to GCP Cloud run interactive deployment helper script
+# Deploy to GCP Cloud Run using interactive deployment script
 uv run python -m tools.deploy_gcp
 ```
 
 - **Web Interface:** Open `http://127.0.0.1:8000` in your browser.
-- **Interactive Swagger API Docs:** Open `http://127.0.0.1:8000/docs`.
+- **Interactive Swagger API Docs:** Open `http://127.0.0.1:8000/docs` (development mode).
 
 ---
 
 ## 🧪 Running Tests
 ```bash
 # Run unit & API integration tests
-uv run pytest tests/test_api -v
+uv run pytest tests/test_api tests/test_web -v
 
 # Run with test coverage
 uv run pytest --cov=app --cov-report=term-missing
@@ -90,7 +91,7 @@ uv run pytest --cov=app --cov-report=term-missing
 
 ## 📚 Project Documentation
 Detailed technical documentation is available under `docs/`:
-- [`docs/01_ARCHITECTURE.md`](docs/01_ARCHITECTURE.md): System design, decoupled REST API, and HTMX layer.
+- [`docs/01_ARCHITECTURE.md`](docs/01_ARCHITECTURE.md): System design, decoupled REST API, canvas drag-to-scroll, and HTMX layer.
 - [`docs/02_DATABASE.md`](docs/02_DATABASE.md): MongoDB schema specs, Beanie ODM documents, and indexing.
-- [`docs/03_AUTHENTICATION.md`](docs/03_AUTHENTICATION.md): Security implementation, JWT, and cookies.
+- [`docs/03_AUTHENTICATION.md`](docs/03_AUTHENTICATION.md): Security implementation, JWT, secure cookies, and production hardening.
 - [`docs/GETTING_STARTED.md`](docs/GETTING_STARTED.md): Step-by-step developer setup guide.

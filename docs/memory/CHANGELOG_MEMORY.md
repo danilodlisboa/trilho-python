@@ -18,7 +18,18 @@ Chronological record of major technical milestones, architectural updates, and c
 - Created interactive deployment tool script [`tools/deploy_gcp.py`](tools/deploy_gcp.py).
 - Updated default GCP deployment region to `southamerica-east1` (São Paulo, Brazil).
 - Simplified GCP Cloud Run deployment in [`tools/deploy_gcp.py`](tools/deploy_gcp.py) and [`README.md`](README.md) using default GCP source builds (`gcloud run deploy --source .`), eliminating manual Artifact Registry repository creation.
-- Configured explicit CPU (1 vCPU), Memory (512Mi), Min Instances (0), Max Instances (10), Concurrency (80), Timeout (300s), and Startup CPU Boost flags in [`tools/deploy_gcp.py`](tools/deploy_gcp.py).
+- Configured explicit CPU (1 vCPU), Memory (512Mi), Min Instances (0), Max Instances (1), Concurrency (30), Timeout (30s), and Startup CPU Boost flags in [`tools/deploy_gcp.py`](tools/deploy_gcp.py).
 - Created [`.gcloudignore`](.gcloudignore) matching [`.dockerignore`](.dockerignore) rules to block upload of `.env`, `tools/`, `tests/`, `.venv`, and temporary files during GCP Cloud Run deployments.
-- Updated [`tools/deploy_gcp.py`](tools/deploy_gcp.py) to automatically parse local `.env` file and inject environment variables (`MONGODB_URL`, `DATABASE_NAME`, `SECRET_KEY`, etc.) directly into GCP Cloud Run during deployment.
+- Updated [`tools/deploy_gcp.py`](tools/deploy_gcp.py) to automatically parse local `.env` file and inject environment variables (`MONGODB_URL`, `DATABASE_NAME`, `SECRET_KEY`, `GCP_PROJECT_ID`, `GCP_REGION`, etc.) directly into GCP Cloud Run during deployment.
 - Added `certifi` dependency and updated [`app/core/database.py`](app/core/database.py) to supply `tlsCAFile=certifi.where()` for Motor/Beanie ODM, resolving MongoDB Atlas SSL handshake failures (`SSL: TLSV1_ALERT_INTERNAL_ERROR`) in Linux container environments.
+- Performed security audit & hardening across application:
+  - Enforced environment-aware `secure` flag on JWT session cookies (`secure=_is_production`).
+  - Implemented strict startup validation for `SECRET_KEY` in production, refusing startup if missing or empty.
+  - Rotated development `SECRET_KEY` to a cryptographically generated 48-byte key.
+  - Removed pre-filled password and email credentials from login form HTML template.
+  - Added `CORSMiddleware` in [`app/main.py`](app/main.py) to block unauthorized cross-origin requests in production.
+  - Disabled OpenAPI Swagger UI (`/docs`) and ReDoc (`/redoc`) in production.
+  - Conditionally excluded `/api/v1/seed` endpoint in production environments.
+  - Fixed Dockerfile `HEALTHCHECK` command to properly import `os` and verify `/login` route.
+- Implemented UX Drag-to-Scroll Canvas Panning: clicking and dragging empty canvas space smooth-scrolls horizontal and vertical board views (`scrollLeft` / `scrollTop`) with `cursor-grab` visual feedback.
+- Implemented Flexible Vertical Column Heights: columns scale dynamically (`h-fit max-h-full items-start`) based on card count, with internal vertical scrolling capping at viewport height.
