@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Trilho - Project Management{% endblock %}</title>
+
+    <!-- Tailwind CSS v4 CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            900: '#0F172A',
+                            800: '#1E293B',
+                            700: '#334155',
+                            600: '#475569'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- HTMX v2.0.4 -->
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+
+    <!-- Sortable.js v1.15.6 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.6/Sortable.min.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col">
+    <!-- Save Status Indicator Toast -->
+    <div id="save-status-toast" class="fixed bottom-5 right-5 z-50 px-4 py-2 bg-slate-800 border border-slate-700 text-slate-200 rounded-lg shadow-xl text-sm flex items-center gap-2 opacity-0 transition-opacity duration-300 pointer-events-none">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+        <span id="save-status-text">Saved to DB</span>
+    </div>
+
+    {% block content %}{% endblock %}
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Toast Status Feedback Helper
+        function showSaveStatus(message) {
+            const toast = document.getElementById('save-status-toast');
+            const text = document.getElementById('save-status-text');
+            if (toast && text) {
+                text.textContent = message || 'Saved to DB';
+                toast.classList.remove('opacity-0');
+                toast.classList.add('opacity-100');
+                setTimeout(() => {
+                    toast.classList.remove('opacity-100');
+                    toast.classList.add('opacity-0');
+                }, 2000);
+            }
+        }
+
+        // Trigger icon re-rendering after HTMX swaps
+        document.addEventListener("htmx:afterSwap", function() {
+            lucide.createIcons();
+        });
+
+        // Global HTMX response redirect handling
+        document.addEventListener("htmx:beforeOnLoad", function(evt) {
+            if (evt.detail.xhr.status === 200) {
+                showSaveStatus("Saved to DB");
+            }
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

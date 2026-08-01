@@ -1,0 +1,108 @@
+<div id="columns-container" class="flex gap-6 overflow-x-auto pb-6 pt-2 snap-x flex-1">
+    {% for col_data in columns_data %}
+    {% set col = col_data.column %}
+    {% set cards = col_data.cards %}
+    {% set count = col_data.count %}
+
+    <div class="w-80 shrink-0 bg-slate-900 border border-slate-800 rounded-2xl flex flex-col max-h-full snap-start shadow-xl">
+        <!-- Column Header -->
+        <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 font-bold text-slate-200">
+                <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                <span class="text-base">{{ col.title }}</span>
+                <span class="px-2 py-0.5 text-xs bg-slate-800 border border-slate-700 text-slate-400 rounded-full">{{ count }}</span>
+            </div>
+            
+            <button hx-delete="/columns/{{ col.id }}" hx-confirm="Are you sure you want to delete column '{{ col.title }}' and all its cards?" class="p-1.5 text-slate-500 hover:text-rose-400 hover:bg-slate-800 rounded-lg transition-colors">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Cards List Container (Sortable Target) -->
+        <div id="column-cards-{{ col.id }}" data-column-id="{{ col.id }}" class="cards-list p-3 flex-1 overflow-y-auto space-y-3 min-h-[150px]">
+            {% for card in cards %}
+            <div data-card-id="{{ card.id }}" hx-get="/cards/{{ card.id }}/modal" hx-target="#modal-container" class="card-item group p-4 bg-slate-950/80 hover:bg-slate-950 border border-slate-800 hover:border-indigo-500/50 rounded-xl shadow-md cursor-grab active:cursor-grabbing transition-all hover:shadow-indigo-500/5">
+                
+                <!-- Priority Badge & Due Date -->
+                <div class="flex items-center justify-between text-xs mb-2.5">
+                    {% if card.priority.value == 'high' %}
+                    <span class="px-2 py-0.5 bg-rose-500/10 border border-rose-500/30 text-rose-400 font-semibold rounded-full flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+                        High
+                    </span>
+                    {% elif card.priority.value == 'medium' %}
+                    <span class="px-2 py-0.5 bg-amber-500/10 border border-amber-500/30 text-amber-400 font-semibold rounded-full flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                        Medium
+                    </span>
+                    {% else %}
+                    <span class="px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-semibold rounded-full flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                        Low
+                    </span>
+                    {% endif %}
+
+                    {% if card.due_date %}
+                    <span class="flex items-center gap-1 text-slate-400">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                        <span>{{ card.due_date.strftime('%b %d') }}</span>
+                    </span>
+                    {% endif %}
+                </div>
+
+                <!-- Card Title -->
+                <h4 class="font-semibold text-slate-100 mb-1 group-hover:text-indigo-400 transition-colors line-clamp-2">{{ card.title }}</h4>
+
+                <!-- Card Short Description -->
+                {% if card.description %}
+                <p class="text-xs text-slate-400 line-clamp-2 mb-3">{{ card.description }}</p>
+                {% endif %}
+
+                <!-- Footer: Checklist Counter & Assignee Avatar -->
+                <div class="flex items-center justify-between pt-2 border-t border-slate-900 text-xs text-slate-400">
+                    {% if card.checklist %}
+                    {% set completed = card.checklist | selectattr("completed") | list | length %}
+                    <div class="flex items-center gap-1 text-slate-400">
+                        <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
+                        <span>{{ completed }}/{{ card.checklist | length }}</span>
+                    </div>
+                    {% else %}
+                    <div></div>
+                    {% endif %}
+
+                    {% if card.assignee_id %}
+                    <img src="{{ card.assignee_id.avatar_url }}" alt="{{ card.assignee_id.name }}" title="{{ card.assignee_id.name }}" class="w-6 h-6 rounded-full border border-slate-700">
+                    {% else %}
+                    <div class="w-6 h-6 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-[10px] text-slate-500">?</div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Quick Card Creation Form -->
+        <div class="p-3 border-t border-slate-800">
+            <form action="/cards/create-quick" method="POST" class="flex gap-2">
+                <input type="hidden" name="board_id" value="{{ active_board.id }}">
+                <input type="hidden" name="column_id" value="{{ col.id }}">
+                <input type="text" name="title" required placeholder="+ Add card title..." class="w-full px-3 py-1.5 text-xs bg-slate-950 border border-slate-800 rounded-lg text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors">
+                <button type="submit" class="p-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg transition-colors">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- Add New Column Trigger -->
+    <div class="w-80 shrink-0 bg-slate-900/50 border border-dashed border-slate-800 hover:border-indigo-500/50 rounded-2xl p-4 flex flex-col items-center justify-center transition-all h-fit">
+        <form action="/columns/create" method="POST" class="w-full space-y-3">
+            <input type="hidden" name="board_id" value="{{ active_board.id }}">
+            <input type="text" name="title" required placeholder="New Column Name..." class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:border-indigo-500">
+            <button type="submit" class="w-full py-2 bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white font-semibold rounded-xl text-sm transition-all flex items-center justify-center gap-2">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Add Column</span>
+            </button>
+        </form>
+    </div>
+</div>

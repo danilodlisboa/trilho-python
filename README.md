@@ -1,0 +1,96 @@
+# 🚀 Trilho - Pure Python & MongoDB Project Management App
+
+**Trilho** is a modern, high-performance, Trello-like Kanban project management application built entirely in **Python** using **FastAPI**, **Jinja2 Templates**, **HTMX**, **Tailwind CSS**, **Lucide icons**, and **Sortable.js** for drag-and-drop interactivity, backed exclusively by **MongoDB**.
+
+The project includes a **decoupled REST API** (`/api/v1/...`) with auto-generated OpenAPI/Swagger documentation (`/docs`) capable of serving mobile applications, web frontends, and external third-party integrations.
+
+---
+
+## 🛠️ Required Tech Stack (Actively Maintained & Python 3.14 Compatible)
+
+- **Runtime & Environment Manager:** Python `3.14` / `3.12+` managed with **`uv`** (`pyproject.toml` + `uv.lock`)
+- **Backend Framework:** FastAPI `^0.115.0` (ASGI Web Framework) + Uvicorn `^0.34.0`
+- **Data Validation & Schemas:** Pydantic `^2.10.0`
+- **Database & ODM:** MongoDB `v7.0+` with **Motor** `^3.6.0` (official async driver) & **Beanie ODM** `^1.27.0` (Pydantic-based async ODM)
+- **Authentication:** JWT with `PyJWT ^2.10.0`, `OAuth2PasswordBearer`, and password hashing via `pwdlib[bcrypt] ^0.2.0`
+- **Interactivity & State:** HTMX `^2.0.4` (dynamic page swaps, search filters, and modals without full reloads)
+- **Drag & Drop:** Sortable.js `^1.15.6` (integrated via HTMX / REST API with immediate optimistic UI updates)
+- **Styling & Icons:** Tailwind CSS `^4.0.0` (Dark Mode default) + Lucide icons (`lucide ^0.469.0`)
+- **Testing Suite:** `pytest ^8.3.4`, `pytest-asyncio ^0.25.0`, `httpx ^0.28.1`, `pytest-playwright ^0.6.0`, `pytest-cov ^6.0.0`
+
+---
+
+## 📋 Features & Capabilities
+
+- 🔐 **Authentication & Security:** User registration, login, JWT session generation, protected routes, and user header profiles.
+- 🗄️ **MongoDB Schemas:** Single database engine with collections for `users`, `boards`, `columns`, `cards`, and embedded `checklist` items.
+- 🔌 **Decoupled REST API:** Standalone REST endpoints (`/api/v1/...`) with interactive Swagger docs at `http://127.0.0.1:8000/docs`.
+- 🎛️ **Main Kanban Board:** 4 default columns ("To Do", "In Progress", "In Review", "Done"), column CRUD, card counters, and quick creation.
+- 🖱️ **Optimistic Drag-and-Drop:** Move cards between columns and reorder using Sortable.js + HTMX background updates.
+- 🔍 **Real-Time Filters & Search:** Dynamic card filtering by title, description, priority (High/Medium/Low), and assignee.
+- 📝 **Card Detail Modal:** Inline title & description editing, priority selector, due date picker, interactive checklist with live progress bar ("2/5 completed"), assignee selector, and deletion modal.
+- 📑 **Sidebar Navigation:** "Trilho" logo, board switching, "Create New Board" modal, and active board team member listing.
+
+---
+
+## 🚀 Quick Start with `uv`
+
+### 1. Prerequisites
+- Python 3.12+ / 3.14 installed.
+- MongoDB running locally on `mongodb://localhost:27017` (or remote Atlas connection string in `.env`).
+- `uv` installed (`pip install uv` or `curl -LsSf https://astral.sh/uv/install.sh | sh`).
+
+### 2. Environment Setup & Dependency Installation
+```bash
+# Clone the repository
+git clone https://github.com/your-username/trilho_python.git
+cd trilho_python
+
+# Sync dependencies and create virtual environment using uv
+uv sync
+```
+
+### 3. Seed & Clean MongoDB Database
+```bash
+# Clean database
+uv run python -m tools.clean
+
+# Seed database with test users & demo boards
+uv run python -m tools.seed
+```
+*Creates default test user (`admin@trilho.com` / `password123`) and 3 demo Kanban boards.*
+
+### 4. Docker & Cloud Deployment (GCP Cloud Run / AWS / Azure / Local)
+```bash
+# Build Docker image locally
+docker build -t trilho-app .
+
+# Run Docker container locally using .env
+docker run -d -p 8000:8000 --env-file .env trilho-app
+
+# Deploy to GCP Cloud run interactive deployment helper script
+uv run python -m tools.deploy_gcp
+```
+
+- **Web Interface:** Open `http://127.0.0.1:8000` in your browser.
+- **Interactive Swagger API Docs:** Open `http://127.0.0.1:8000/docs`.
+
+---
+
+## 🧪 Running Tests
+```bash
+# Run unit & API integration tests
+uv run pytest tests/test_api -v
+
+# Run with test coverage
+uv run pytest --cov=app --cov-report=term-missing
+```
+
+---
+
+## 📚 Project Documentation
+Detailed technical documentation is available under `docs/`:
+- [`docs/01_ARCHITECTURE.md`](docs/01_ARCHITECTURE.md): System design, decoupled REST API, and HTMX layer.
+- [`docs/02_DATABASE.md`](docs/02_DATABASE.md): MongoDB schema specs, Beanie ODM documents, and indexing.
+- [`docs/03_AUTHENTICATION.md`](docs/03_AUTHENTICATION.md): Security implementation, JWT, and cookies.
+- [`docs/GETTING_STARTED.md`](docs/GETTING_STARTED.md): Step-by-step developer setup guide.

@@ -1,0 +1,35 @@
+<div id="checklist-section" class="space-y-4">
+    <!-- Progress Bar -->
+    <div class="space-y-1.5">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-300">
+            <span>Checklist Progress</span>
+            <span>{{ completed_count }}/{{ total_count }} completed ({{ progress_percentage }}%)</span>
+        </div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-indigo-500 transition-all duration-300" style="width: {{ progress_percentage }}%;"></div>
+        </div>
+    </div>
+
+    <!-- Items List -->
+    <div class="space-y-2">
+        {% for item in card.checklist %}
+        <div class="flex items-center justify-between p-2.5 bg-slate-950/60 border border-slate-800 rounded-xl hover:border-slate-700 transition-colors">
+            <label class="flex items-center gap-3 cursor-pointer flex-1">
+                <input type="checkbox" {% if item.completed %}checked{% endif %} hx-post="/cards/{{ card.id }}/checklist/{{ item.id }}/toggle" hx-target="#checklist-section" class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-indigo-600 focus:ring-indigo-500 focus:ring-offset-slate-900">
+                <span class="text-sm {% if item.completed %}line-through text-slate-500{% else %}text-slate-200{% endif %}">{{ item.text }}</span>
+            </label>
+            <button hx-delete="/cards/{{ card.id }}/checklist/{{ item.id }}" hx-target="#checklist-section" class="p-1 text-slate-500 hover:text-rose-400 rounded transition-colors">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Add Item Form -->
+    <form hx-post="/cards/{{ card.id }}/checklist/add" hx-target="#checklist-section" class="flex gap-2">
+        <input type="text" name="text" required placeholder="Add a sub-task..." class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 placeholder-slate-500 text-sm focus:outline-none focus:border-indigo-500">
+        <button type="submit" class="px-4 py-2 bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white rounded-xl text-sm font-semibold transition-all">
+            Add
+        </button>
+    </form>
+</div>

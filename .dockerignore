@@ -1,0 +1,31 @@
+# Environment and local secret files (DO NOT UPLOAD)
+.env
+.env.*
+.env.local
+*.pem
+*.key
+
+# Tool scripts and development tools (BLOCKED FROM REMOTE CONTAINER)
+tools/
+
+# Test suites and test caches
+tests/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Git and IDE configurations
+.git/
+.gitignore
+.agents/
+.gemini/
+.idea/
+.vscode/
+
+# Virtual environments & python caches
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.uv/
