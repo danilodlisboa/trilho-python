@@ -8,12 +8,15 @@
     #main-sidebar {
         transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
+
     #main-sidebar.sidebar-contracted {
         width: 4.5rem !important; /* 72px contracted width */
     }
+
     #main-sidebar.sidebar-contracted .sidebar-hide-contracted {
         display: none !important;
     }
+
     #main-sidebar.sidebar-contracted .sidebar-center-contracted {
         justify-content: center !important;
         padding-left: 0.5rem !important;
@@ -24,19 +27,25 @@
 <div class="flex h-screen overflow-hidden bg-slate-950 relative">
 
     <!-- Mobile Sidebar Backdrop Overlay -->
-    <div id="sidebar-backdrop" onclick="toggleSidebar(true)" class="fixed inset-0 bg-slate-950/80 z-40 md:hidden hidden backdrop-blur-sm transition-opacity"></div>
+    <div id="sidebar-backdrop" onclick="toggleSidebar(true)"
+        class="fixed inset-0 bg-slate-950/80 z-40 md:hidden hidden backdrop-blur-sm transition-opacity"></div>
 
     <!-- 1. SIDEBAR AND NAVIGATION -->
-    <aside id="main-sidebar" class="w-64 bg-slate-900 border-r border-slate-800 flex flex-col shrink-0 transition-all duration-300 ease-in-out fixed md:relative z-50 h-full -translate-x-full md:translate-x-0 shadow-2xl md:shadow-none">
+    <aside id="main-sidebar"
+        class="w-64 bg-slate-900 border-r border-slate-800 flex flex-col shrink-0 transition-all duration-300 ease-in-out fixed md:relative z-50 h-full -translate-x-full md:translate-x-0 shadow-2xl md:shadow-none">
         <!-- Logo & Collapse Toggle -->
         <div class="p-4 border-b border-slate-800 flex items-center justify-between">
-            <a href="/dashboard" hx-get="/dashboard" hx-target="body" hx-push-url="true" class="flex items-center gap-3 overflow-hidden">
+            <a href="/dashboard" hx-get="/dashboard" hx-target="body" hx-push-url="true"
+                class="flex items-center gap-3 overflow-hidden">
                 <div class="p-2 bg-indigo-600/20 text-indigo-400 rounded-xl border border-indigo-500/30 shrink-0">
                     <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
                 </div>
-                <span class="text-xl font-extrabold tracking-tight text-white sidebar-hide-contracted whitespace-nowrap">Trilho</span>
+                <span
+                    class="text-xl font-extrabold tracking-tight text-white sidebar-hide-contracted whitespace-nowrap">Trilho</span>
             </a>
-            <button onclick="toggleSidebar()" class="p-1.5 text-slate-400 hover:text-slate-100 hover:bg-slate-800 rounded-xl transition-colors shrink-0" title="Toggle Sidebar">
+            <button onclick="toggleSidebar()"
+                class="p-1.5 text-slate-400 hover:text-slate-100 hover:bg-slate-800 rounded-xl transition-colors shrink-0"
+                title="Toggle Sidebar">
                 <i id="sidebar-toggle-icon" data-lucide="panel-left-close" class="w-5 h-5"></i>
             </button>
         </div>
@@ -44,21 +53,28 @@
         <!-- Boards List -->
         <div class="p-4 flex-1 overflow-y-auto space-y-6">
             <div>
-                <div class="flex items-center justify-between mb-3 text-xs font-semibold text-slate-400 uppercase tracking-wider sidebar-center-contracted">
+                <div
+                    class="flex items-center justify-between mb-3 text-xs font-semibold text-slate-400 uppercase tracking-wider sidebar-center-contracted">
                     <span class="sidebar-hide-contracted">Your Boards</span>
-                    <button onclick="document.getElementById('create-board-modal').classList.remove('hidden')" class="p-1 hover:text-indigo-400 transition-colors" title="Create New Board">
+                    <button onclick="document.getElementById('create-board-modal').classList.remove('hidden')"
+                        class="p-1 hover:text-indigo-400 transition-colors" title="Create New Board">
                         <i data-lucide="plus" class="w-4 h-4"></i>
                     </button>
                 </div>
                 <nav class="space-y-1">
                     {% for b in user_boards %}
-                    <div class="group flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors sidebar-center-contracted {% if str(b.id) == str(active_board.id) %}bg-indigo-600/20 text-indigo-400 border border-indigo-500/30{% else %}text-slate-400 hover:text-slate-200 hover:bg-slate-800/60{% endif %}" title="{{ b.title }}">
-                        <a href="/board/{{ b.id }}" hx-get="/board/{{ b.id }}" hx-target="body" hx-push-url="true" class="flex items-center gap-2.5 flex-1 min-w-0">
+                    <div class="group flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors sidebar-center-contracted {% if str(b.id) == str(active_board.id) %}bg-indigo-600/20 text-indigo-400 border border-indigo-500/30{% else %}text-slate-400 hover:text-slate-200 hover:bg-slate-800/60{% endif %}"
+                        title="{{ b.title }}">
+                        <a href="/board/{{ b.id }}" hx-get="/board/{{ b.id }}" hx-target="body" hx-push-url="true"
+                            class="flex items-center gap-2.5 flex-1 min-w-0">
                             <i data-lucide="kanban" class="w-4 h-4 shrink-0"></i>
                             <span class="truncate sidebar-hide-contracted">{{ b.title }}</span>
                         </a>
                         {% if b.owner_id and str(b.owner_id.id) == str(current_user.id) %}
-                        <button hx-delete="/board/{{ b.id }}" hx-confirm="Are you sure you want to delete board '{{ b.title }}' and all its cards?" class="opacity-0 group-hover:opacity-100 p-1 text-slate-500 hover:text-rose-400 rounded transition-all sidebar-hide-contracted" title="Delete Board">
+                        <button hx-delete="/board/{{ b.id }}"
+                            hx-confirm="Are you sure you want to delete board '{{ b.title }}' and all its cards?"
+                            class="opacity-0 group-hover:opacity-100 p-1 text-slate-500 hover:text-rose-400 rounded transition-all sidebar-hide-contracted"
+                            title="Delete Board">
                             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                         </button>
                         {% endif %}
@@ -70,9 +86,11 @@
             <!-- Pending Invitations -->
             {% if pending_boards %}
             <div>
-                <div class="flex items-center justify-between mb-3 text-xs font-semibold text-amber-400 uppercase tracking-wider sidebar-center-contracted">
+                <div
+                    class="flex items-center justify-between mb-3 text-xs font-semibold text-amber-400 uppercase tracking-wider sidebar-center-contracted">
                     <span class="sidebar-hide-contracted">Pending Invitations</span>
-                    <span class="px-1.5 py-0.5 text-[10px] bg-amber-500/20 text-amber-300 rounded-full font-bold">{{ pending_boards | length }}</span>
+                    <span class="px-1.5 py-0.5 text-[10px] bg-amber-500/20 text-amber-300 rounded-full font-bold">{{
+                        pending_boards | length }}</span>
                 </div>
                 <div class="space-y-2">
                     {% for pb in pending_boards %}
@@ -83,13 +101,15 @@
                         </div>
                         <div class="flex gap-2 pt-1 sidebar-hide-contracted">
                             <form action="/board/{{ pb.id }}/invitations/accept" method="POST" class="flex-1">
-                                <button type="submit" class="w-full py-1 px-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1">
+                                <button type="submit"
+                                    class="w-full py-1 px-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1">
                                     <i data-lucide="check" class="w-3 h-3"></i>
                                     <span>Accept</span>
                                 </button>
                             </form>
                             <form action="/board/{{ pb.id }}/invitations/decline" method="POST" class="flex-1">
-                                <button type="submit" class="w-full py-1 px-2 bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 border border-slate-700 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1">
+                                <button type="submit"
+                                    class="w-full py-1 px-2 bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 border border-slate-700 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1">
                                     <i data-lucide="x" class="w-3 h-3"></i>
                                     <span>Decline</span>
                                 </button>
@@ -108,20 +128,26 @@
                 </div>
                 <div class="space-y-2">
                     {% if active_board.owner_id %}
-                    <div class="flex items-center justify-between px-2 py-1.5 rounded-lg text-sm text-slate-300 sidebar-center-contracted" title="{{ active_board.owner_id.name }} (Owner)">
+                    <div class="flex items-center justify-between px-2 py-1.5 rounded-lg text-sm text-slate-300 sidebar-center-contracted"
+                        title="{{ active_board.owner_id.name }} (Owner)">
                         <div class="flex items-center gap-2.5 overflow-hidden">
-                            <img src="{{ active_board.owner_id.avatar_url }}" alt="{{ active_board.owner_id.name }}" class="w-6 h-6 rounded-full border border-indigo-500/40 shrink-0">
-                            <span class="truncate text-xs font-medium sidebar-hide-contracted">{{ active_board.owner_id.name }}</span>
+                            <img src="{{ active_board.owner_id.avatar_url }}" alt="{{ active_board.owner_id.name }}"
+                                class="w-6 h-6 rounded-full border border-indigo-500/40 shrink-0">
+                            <span class="truncate text-xs font-medium sidebar-hide-contracted">{{
+                                active_board.owner_id.name }}</span>
                         </div>
-                        <span class="px-1.5 py-0.5 text-[10px] bg-indigo-500/20 text-indigo-300 rounded font-semibold shrink-0 sidebar-hide-contracted">Owner</span>
+                        <span
+                            class="px-1.5 py-0.5 text-[10px] bg-indigo-500/20 text-indigo-300 rounded font-semibold shrink-0 sidebar-hide-contracted">Owner</span>
                     </div>
                     {% endif %}
 
                     {% for member in active_board.member_ids %}
                     {% if member and str(member.id) != str(active_board.owner_id.id) %}
-                    <div class="flex items-center justify-between px-2 py-1.5 rounded-lg text-sm text-slate-300 sidebar-center-contracted" title="{{ member.name }}">
+                    <div class="flex items-center justify-between px-2 py-1.5 rounded-lg text-sm text-slate-300 sidebar-center-contracted"
+                        title="{{ member.name }}">
                         <div class="flex items-center gap-2.5 overflow-hidden">
-                            <img src="{{ member.avatar_url }}" alt="{{ member.name }}" class="w-6 h-6 rounded-full border border-slate-700 shrink-0">
+                            <img src="{{ member.avatar_url }}" alt="{{ member.name }}"
+                                class="w-6 h-6 rounded-full border border-slate-700 shrink-0">
                             <span class="truncate text-xs font-medium sidebar-hide-contracted">{{ member.name }}</span>
                         </div>
                     </div>
@@ -130,12 +156,15 @@
 
                     {% for inv in active_board.invitations %}
                     {% if inv.status == 'pending' %}
-                    <div class="flex items-center justify-between px-2 py-1.5 rounded-lg text-sm text-slate-400 bg-slate-900/60 border border-slate-800 sidebar-center-contracted" title="{{ inv.email }} (Pending)">
+                    <div class="flex items-center justify-between px-2 py-1.5 rounded-lg text-sm text-slate-400 bg-slate-900/60 border border-slate-800 sidebar-center-contracted"
+                        title="{{ inv.email }} (Pending)">
                         <div class="flex items-center gap-2 overflow-hidden">
                             <i data-lucide="mail-warning" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
-                            <span class="truncate text-xs font-medium sidebar-hide-contracted" title="{{ inv.email }}">{{ inv.email }}</span>
+                            <span class="truncate text-xs font-medium sidebar-hide-contracted"
+                                title="{{ inv.email }}">{{ inv.email }}</span>
                         </div>
-                        <span class="px-1.5 py-0.5 text-[10px] bg-amber-500/20 border border-amber-500/30 text-amber-300 rounded font-semibold shrink-0 sidebar-hide-contracted">pending</span>
+                        <span
+                            class="px-1.5 py-0.5 text-[10px] bg-amber-500/20 border border-amber-500/30 text-amber-300 rounded font-semibold shrink-0 sidebar-hide-contracted">pending</span>
                     </div>
                     {% endif %}
                     {% endfor %}
@@ -144,15 +173,19 @@
         </div>
 
         <!-- User Profile Footer -->
-        <div class="p-4 border-t border-slate-800 flex items-center justify-between bg-slate-950/50 sidebar-center-contracted">
+        <div
+            class="p-4 border-t border-slate-800 flex items-center justify-between bg-slate-950/50 sidebar-center-contracted">
             <div class="flex items-center gap-3 overflow-hidden">
-                <img src="{{ current_user.avatar_url }}" alt="{{ current_user.name }}" class="w-8 h-8 rounded-full border border-indigo-500/30 shrink-0">
+                <img src="{{ current_user.avatar_url }}" alt="{{ current_user.name }}"
+                    class="w-8 h-8 rounded-full border border-indigo-500/30 shrink-0">
                 <div class="overflow-hidden sidebar-hide-contracted">
                     <p class="text-sm font-semibold text-slate-200 truncate">{{ current_user.name }}</p>
                     <p class="text-xs text-slate-500 truncate">{{ current_user.email }}</p>
                 </div>
             </div>
-            <a href="/logout" class="p-2 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded-lg transition-colors sidebar-hide-contracted" title="Sign Out">
+            <a href="/logout"
+                class="p-2 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded-lg transition-colors sidebar-hide-contracted"
+                title="Sign Out">
                 <i data-lucide="log-out" class="w-4 h-4"></i>
             </a>
         </div>
@@ -160,30 +193,43 @@
 
     <!-- MAIN CONTENT AREA -->
     <main class="flex-1 flex flex-col min-w-0 bg-slate-950">
-        
+
         <!-- 2. HEADER AND FILTERS -->
-        <header class="p-4 sm:p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-900/50">
+        <header
+            class="p-4 sm:p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-900/50">
             <!-- Mobile Menu Toggle & Board Title -->
             <div class="flex items-center gap-2">
-                <button onclick="toggleSidebar()" class="md:hidden p-2 text-slate-400 hover:text-slate-100 hover:bg-slate-800 rounded-xl transition-colors shrink-0" title="Toggle Menu">
+                <button onclick="toggleSidebar()"
+                    class="md:hidden p-2 text-slate-400 hover:text-slate-100 hover:bg-slate-800 rounded-xl transition-colors shrink-0"
+                    title="Toggle Menu">
                     <i data-lucide="menu" class="w-5 h-5"></i>
                 </button>
 
                 {% if active_board.owner_id and str(active_board.owner_id.id) == str(current_user.id) %}
                 <form action="/board/{{ active_board.id }}/title" method="POST">
-                    <input type="text" name="title" value="{{ active_board.title }}" onchange="this.form.submit()" title="Click to edit title" class="text-lg sm:text-xl font-extrabold text-white bg-transparent border border-transparent hover:border-slate-800 focus:border-indigo-500 rounded px-2 py-1 focus:outline-none transition-colors max-w-[160px] sm:max-w-xs truncate">
+                    <input type="text" name="title" value="{{ active_board.title }}" onchange="this.form.submit()"
+                        title="Click to edit title"
+                        class="text-lg sm:text-xl font-extrabold text-white bg-transparent border border-transparent hover:border-slate-800 focus:border-indigo-500 rounded px-2 py-1 focus:outline-none transition-colors max-w-[160px] sm:max-w-xs truncate">
                 </form>
 
-                <button onclick="document.getElementById('edit-board-modal').classList.remove('hidden')" class="p-2 text-slate-400 hover:text-slate-100 hover:bg-slate-800 rounded-xl transition-colors" title="Board Settings">
+                <button onclick="document.getElementById('edit-board-modal').classList.remove('hidden')"
+                    class="p-2 text-slate-400 hover:text-slate-100 hover:bg-slate-800 rounded-xl transition-colors"
+                    title="Board Settings">
                     <i data-lucide="settings" class="w-5 h-5"></i>
                 </button>
 
-                <button hx-delete="/board/{{ active_board.id }}" hx-confirm="Are you sure you want to delete board '{{ active_board.title }}' and all its cards?" class="p-2 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded-xl transition-colors" title="Delete Board">
+                <button hx-delete="/board/{{ active_board.id }}"
+                    hx-confirm="Are you sure you want to delete board '{{ active_board.title }}' and all its cards?"
+                    class="p-2 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded-xl transition-colors"
+                    title="Delete Board">
                     <i data-lucide="trash-2" class="w-5 h-5"></i>
                 </button>
                 {% else %}
-                <h1 class="text-lg sm:text-xl font-extrabold text-white px-2 py-1 truncate max-w-[160px] sm:max-w-xs">{{ active_board.title }}</h1>
-                <button onclick="document.getElementById('edit-board-modal').classList.remove('hidden')" class="p-2 text-slate-400 hover:text-slate-100 hover:bg-slate-800 rounded-xl transition-colors" title="View Board Members">
+                <h1 class="text-lg sm:text-xl font-extrabold text-white px-2 py-1 truncate max-w-[160px] sm:max-w-xs">{{
+                    active_board.title }}</h1>
+                <button onclick="document.getElementById('edit-board-modal').classList.remove('hidden')"
+                    class="p-2 text-slate-400 hover:text-slate-100 hover:bg-slate-800 rounded-xl transition-colors"
+                    title="View Board Members">
                     <i data-lucide="users" class="w-5 h-5"></i>
                 </button>
                 {% endif %}
@@ -194,22 +240,30 @@
                 <!-- Search Input (HTMX Swap) -->
                 <div class="relative flex-1 sm:w-56 min-w-[140px]">
                     <i data-lucide="search" class="w-4 h-4 absolute left-3 top-3 text-slate-500"></i>
-                    <input type="text" name="q" placeholder="Filter cards..." value="{{ search_query }}" hx-get="/board/{{ active_board.id }}/search" hx-trigger="keyup changed delay:300ms, search" hx-target="#columns-container-wrapper" hx-include="[name='priority'], [name='assignee_id']" class="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors">
+                    <input type="text" name="q" placeholder="Filter cards..." value="{{ search_query }}"
+                        hx-get="/board/{{ active_board.id }}/search" hx-trigger="keyup changed delay:300ms, search"
+                        hx-target="#columns-container-wrapper" hx-include="[name='priority'], [name='assignee_id']"
+                        class="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors">
                 </div>
 
                 <!-- Priority Filter -->
-                <select name="priority" hx-get="/board/{{ active_board.id }}/search" hx-target="#columns-container-wrapper" hx-include="[name='q'], [name='assignee_id']" class="px-2.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-300 focus:outline-none focus:border-indigo-500 shrink-0">
-                    <option value="all" {% if selected_priority == 'all' %}selected{% endif %}>All Priorities</option>
-                    <option value="high" {% if selected_priority == 'high' %}selected{% endif %}>🔴 High</option>
-                    <option value="medium" {% if selected_priority == 'medium' %}selected{% endif %}>🟡 Medium</option>
-                    <option value="low" {% if selected_priority == 'low' %}selected{% endif %}>🟢 Low</option>
+                <select name="priority" hx-get="/board/{{ active_board.id }}/search"
+                    hx-target="#columns-container-wrapper" hx-include="[name='q'], [name='assignee_id']"
+                    class="px-2.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-300 focus:outline-none focus:border-indigo-500 shrink-0">
+                    <option value="all" {% if selected_priority=='all' %}selected{% endif %}>All Priorities</option>
+                    <option value="high" {% if selected_priority=='high' %}selected{% endif %}>🔴 High</option>
+                    <option value="medium" {% if selected_priority=='medium' %}selected{% endif %}>🟡 Medium</option>
+                    <option value="low" {% if selected_priority=='low' %}selected{% endif %}>🟢 Low</option>
                 </select>
 
                 <!-- Assignee Filter -->
-                <select name="assignee_id" hx-get="/board/{{ active_board.id }}/search" hx-target="#columns-container-wrapper" hx-include="[name='q'], [name='priority']" class="px-2.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-300 focus:outline-none focus:border-indigo-500 shrink-0">
-                    <option value="all" {% if selected_assignee == 'all' %}selected{% endif %}>All Assignees</option>
+                <select name="assignee_id" hx-get="/board/{{ active_board.id }}/search"
+                    hx-target="#columns-container-wrapper" hx-include="[name='q'], [name='priority']"
+                    class="px-2.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-300 focus:outline-none focus:border-indigo-500 shrink-0">
+                    <option value="all" {% if selected_assignee=='all' %}selected{% endif %}>All Assignees</option>
                     {% for u in all_users %}
-                    <option value="{{ u.id }}" {% if selected_assignee == str(u.id) %}selected{% endif %}>{{ u.name }}</option>
+                    <option value="{{ u.id }}" {% if selected_assignee==str(u.id) %}selected{% endif %}>{{ u.name }}
+                    </option>
                     {% endfor %}
                 </select>
             </div>
@@ -226,32 +280,39 @@
 <div id="modal-container"></div>
 
 <!-- Create Board Modal -->
-<div id="create-board-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+<div id="create-board-modal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
     <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
         <h3 class="text-lg font-bold text-white mb-4">Create New Board</h3>
         <form action="/board/create" method="POST" class="space-y-4">
             <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1">Board Title</label>
-                <input type="text" name="title" required placeholder="e.g. Q4 Marketing Strategy" class="w-full px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-indigo-500">
+                <input type="text" name="title" required placeholder="e.g. Q4 Marketing Strategy"
+                    class="w-full px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-indigo-500">
             </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1">Description (Optional)</label>
-                <textarea name="description" rows="3" placeholder="Board purpose and goals..." class="w-full px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-indigo-500"></textarea>
+                <textarea name="description" rows="3" placeholder="Board purpose and goals..."
+                    class="w-full px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-indigo-500"></textarea>
             </div>
             <div class="flex justify-end gap-3 pt-2">
-                <button type="button" onclick="document.getElementById('create-board-modal').classList.add('hidden')" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-sm font-semibold hover:bg-slate-700 transition-colors">Cancel</button>
-                <button type="submit" class="px-5 py-2 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-500 transition-colors">Create</button>
+                <button type="button" onclick="document.getElementById('create-board-modal').classList.add('hidden')"
+                    class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-sm font-semibold hover:bg-slate-700 transition-colors">Cancel</button>
+                <button type="submit"
+                    class="px-5 py-2 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-500 transition-colors">Create</button>
             </div>
         </form>
     </div>
 </div>
 
 <!-- Edit Board Settings Modal -->
-<div id="edit-board-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+<div id="edit-board-modal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
     <div class="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-5">
         <div class="flex items-center justify-between">
             <h3 class="text-lg font-bold text-white">Board Settings & Members</h3>
-            <button onclick="document.getElementById('edit-board-modal').classList.add('hidden')" class="text-slate-400 hover:text-white">
+            <button onclick="document.getElementById('edit-board-modal').classList.add('hidden')"
+                class="text-slate-400 hover:text-white">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
         </div>
@@ -261,8 +322,10 @@
         <div class="p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-3">
             <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Invite New Member</h4>
             <form action="/board/{{ active_board.id }}/invite" method="POST" class="flex gap-2">
-                <input type="email" name="email" required placeholder="Enter user email (e.g. alex@example.com)" class="flex-1 px-3 py-2 bg-slate-900 border border-slate-800 rounded-xl text-slate-100 text-xs focus:outline-none focus:border-indigo-500">
-                <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 shrink-0">
+                <input type="email" name="email" required placeholder="Enter user email (e.g. alex@example.com)"
+                    class="flex-1 px-3 py-2 bg-slate-900 border border-slate-800 rounded-xl text-slate-100 text-xs focus:outline-none focus:border-indigo-500">
+                <button type="submit"
+                    class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 shrink-0">
                     <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
                     <span>Send Invite</span>
                 </button>
@@ -276,31 +339,39 @@
             <div class="space-y-2 max-h-48 overflow-y-auto pr-1">
                 <!-- Owner -->
                 {% if active_board.owner_id %}
-                <div class="flex items-center justify-between p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200">
+                <div
+                    class="flex items-center justify-between p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200">
                     <div class="flex items-center gap-3 overflow-hidden">
-                        <img src="{{ active_board.owner_id.avatar_url }}" alt="{{ active_board.owner_id.name }}" class="w-7 h-7 rounded-full border border-indigo-500/40">
+                        <img src="{{ active_board.owner_id.avatar_url }}" alt="{{ active_board.owner_id.name }}"
+                            class="w-7 h-7 rounded-full border border-indigo-500/40">
                         <div class="truncate">
                             <p class="font-semibold text-slate-100">{{ active_board.owner_id.name }}</p>
                             <p class="text-[11px] text-slate-400">{{ active_board.owner_id.email }}</p>
                         </div>
                     </div>
-                    <span class="px-2 py-0.5 text-[10px] bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 font-bold rounded-full">Owner</span>
+                    <span
+                        class="px-2 py-0.5 text-[10px] bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 font-bold rounded-full">Owner</span>
                 </div>
                 {% endif %}
 
                 <!-- Accepted Members -->
                 {% for member in active_board.member_ids %}
                 {% if member and str(member.id) != str(active_board.owner_id.id) %}
-                <div class="flex items-center justify-between p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200">
+                <div
+                    class="flex items-center justify-between p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200">
                     <div class="flex items-center gap-3 overflow-hidden">
-                        <img src="{{ member.avatar_url }}" alt="{{ member.name }}" class="w-7 h-7 rounded-full border border-slate-700">
+                        <img src="{{ member.avatar_url }}" alt="{{ member.name }}"
+                            class="w-7 h-7 rounded-full border border-slate-700">
                         <div class="truncate">
                             <p class="font-semibold text-slate-100">{{ member.name }}</p>
                             <p class="text-[11px] text-slate-400">{{ member.email }}</p>
                         </div>
                     </div>
                     {% if str(active_board.owner_id.id) == str(current_user.id) %}
-                    <button hx-delete="/board/{{ active_board.id }}/members/{{ member.id }}" hx-confirm="Remove member '{{ member.name }}' from board?" class="p-1.5 text-slate-500 hover:text-rose-400 rounded-lg hover:bg-slate-800 transition-colors" title="Remove Member">
+                    <button hx-delete="/board/{{ active_board.id }}/members/{{ member.id }}"
+                        hx-confirm="Remove member '{{ member.name }}' from board?"
+                        class="p-1.5 text-slate-500 hover:text-rose-400 rounded-lg hover:bg-slate-800 transition-colors"
+                        title="Remove Member">
                         <i data-lucide="user-minus" class="w-4 h-4"></i>
                     </button>
                     {% endif %}
@@ -311,7 +382,8 @@
                 <!-- Pending Invitations -->
                 {% for inv in active_board.invitations %}
                 {% if inv.status == 'pending' %}
-                <div class="flex items-center justify-between p-2.5 bg-slate-950 border border-amber-500/20 rounded-xl text-xs text-slate-300">
+                <div
+                    class="flex items-center justify-between p-2.5 bg-slate-950 border border-amber-500/20 rounded-xl text-xs text-slate-300">
                     <div class="flex items-center gap-2.5 overflow-hidden">
                         <div class="p-1.5 bg-amber-500/10 text-amber-400 rounded-lg shrink-0">
                             <i data-lucide="mail-warning" class="w-4 h-4"></i>
@@ -322,7 +394,10 @@
                         </div>
                     </div>
                     {% if active_board.owner_id and str(active_board.owner_id.id) == str(current_user.id) %}
-                    <button hx-delete="/board/{{ active_board.id }}/members/{{ inv.email }}" hx-confirm="Cancel invitation for '{{ inv.email }}'?" class="p-1.5 text-slate-500 hover:text-rose-400 rounded-lg hover:bg-slate-800 transition-colors" title="Cancel Invitation">
+                    <button hx-delete="/board/{{ active_board.id }}/members/{{ inv.email }}"
+                        hx-confirm="Cancel invitation for '{{ inv.email }}'?"
+                        class="p-1.5 text-slate-500 hover:text-rose-400 rounded-lg hover:bg-slate-800 transition-colors"
+                        title="Cancel Invitation">
                         <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
                     {% endif %}
@@ -334,29 +409,38 @@
 
         <!-- Board Edit Details Form (Owner Only) -->
         {% if active_board.owner_id and str(active_board.owner_id.id) == str(current_user.id) %}
-        <form action="/board/{{ active_board.id }}/settings" method="POST" class="space-y-4 pt-2 border-t border-slate-800">
+        <form action="/board/{{ active_board.id }}/settings" method="POST"
+            class="space-y-4 pt-2 border-t border-slate-800">
             <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1">Board Title</label>
-                <input type="text" name="title" required value="{{ active_board.title }}" class="w-full px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-indigo-500">
+                <input type="text" name="title" required value="{{ active_board.title }}"
+                    class="w-full px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-indigo-500">
             </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1">Description</label>
-                <textarea name="description" rows="3" placeholder="Board purpose and goals..." class="w-full px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-indigo-500">{{ active_board.description or '' }}</textarea>
+                <textarea name="description" rows="3" placeholder="Board purpose and goals..."
+                    class="w-full px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-indigo-500">{{ active_board.description or '' }}</textarea>
             </div>
             <div class="flex items-center justify-between pt-2">
-                <button type="button" hx-delete="/board/{{ active_board.id }}" hx-confirm="Are you sure you want to delete board '{{ active_board.title }}' and all its cards?" class="px-3 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5">
+                <button type="button" hx-delete="/board/{{ active_board.id }}"
+                    hx-confirm="Are you sure you want to delete board '{{ active_board.title }}' and all its cards?"
+                    class="px-3 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5">
                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                     <span>Delete Board</span>
                 </button>
                 <div class="flex gap-2">
-                    <button type="button" onclick="document.getElementById('edit-board-modal').classList.add('hidden')" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-sm font-semibold hover:bg-slate-700 transition-colors">Cancel</button>
-                    <button type="submit" class="px-5 py-2 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-500 transition-colors">Save Changes</button>
+                    <button type="button" onclick="document.getElementById('edit-board-modal').classList.add('hidden')"
+                        class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-sm font-semibold hover:bg-slate-700 transition-colors">Cancel</button>
+                    <button type="submit"
+                        class="px-5 py-2 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-500 transition-colors">Save
+                        Changes</button>
                 </div>
             </div>
         </form>
         {% else %}
         <div class="pt-2 border-t border-slate-800 flex justify-end">
-            <button type="button" onclick="document.getElementById('edit-board-modal').classList.add('hidden')" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-sm font-semibold hover:bg-slate-700 transition-colors">Close</button>
+            <button type="button" onclick="document.getElementById('edit-board-modal').classList.add('hidden')"
+                class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-sm font-semibold hover:bg-slate-700 transition-colors">Close</button>
         </div>
         {% endif %}
     </div>
@@ -394,22 +478,71 @@
         }
     }
 
+    // Track column dragging state to prevent accidental click-to-edit triggering
+    window.isColumnDragging = false;
+
+    function enableColumnTitleEdit(spanEl, evt) {
+        if (window.isColumnDragging) return;
+
+        const container = spanEl.closest('.column-header');
+        if (!container) return;
+
+        const formEl = container.querySelector('.column-title-form');
+        const inputEl = container.querySelector('.column-title-input');
+
+        if (formEl && inputEl) {
+            spanEl.classList.add('hidden');
+            formEl.classList.remove('hidden');
+            inputEl.focus();
+            inputEl.select();
+        }
+    }
+
+    function cancelColumnTitleEdit(inputEl) {
+        const container = inputEl.closest('.column-header');
+        if (!container) return;
+
+        const spanEl = container.querySelector('.column-title-text');
+        const formEl = container.querySelector('.column-title-form');
+
+        if (inputEl.value.trim() !== "" && inputEl.value.trim() !== inputEl.defaultValue.trim()) {
+            formEl.submit();
+            return;
+        }
+
+        inputEl.value = inputEl.defaultValue;
+        if (formEl && spanEl) {
+            formEl.classList.add('hidden');
+            spanEl.classList.remove('hidden');
+        }
+    }
+
     // Initialize Sortable.js Drag & Drop on Kanban Columns and Cards
     function initSortable() {
         // 1. Column Drag & Drop (Horizontal)
         const container = document.getElementById('columns-container');
         if (container) {
+            if (Sortable.get(container)) {
+                Sortable.get(container).destroy();
+            }
             new Sortable(container, {
                 group: 'kanban-columns',
                 draggable: '.column-item',
                 handle: '.column-header',
-                filter: '.cards-list, form, button, input, select, textarea, a',
+                filter: '.cards-list, button, input, select, textarea, a, .column-title-form',
                 preventOnFilter: false,
                 animation: 150,
                 direction: 'horizontal',
                 ghostClass: 'opacity-40',
-                dragClass: 'scale-[1.01]',
+                dragClass: 'scale-105',
+                onStart: function () {
+                    window.isColumnDragging = true;
+                },
                 onEnd: function (evt) {
+                    setTimeout(() => {
+                        window.isColumnDragging = false;
+                    }, 100);
+
                     const itemEl = evt.item;
                     const columnId = itemEl.getAttribute('data-column-id');
                     const newOrder = evt.newIndex;
@@ -430,6 +563,9 @@
         // 2. Cards Drag & Drop (Vertical / Cross-column)
         const lists = document.querySelectorAll('.cards-list');
         lists.forEach(list => {
+            if (Sortable.get(list)) {
+                Sortable.get(list).destroy();
+            }
             new Sortable(list, {
                 group: 'kanban-cards',
                 animation: 150,
