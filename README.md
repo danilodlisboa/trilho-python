@@ -26,12 +26,12 @@ The project includes a **decoupled REST API** (`/api/v1/...`) with auto-generate
 - 🗄️ **MongoDB Schemas:** Single database engine with collections for `users`, `boards`, `columns`, `cards`, and embedded `checklist` / `invitations` items configured with `certifi` TLS CA bundles for cloud Atlas clusters.
 - 💌 **User Invitations System:** Invite members by email, pending invitation tags (`'pending'`), sidebar pending invitations list with Accept / Decline flow, owner member management, and strict card assignee validation.
 - 🔌 **Decoupled REST API:** Standalone REST endpoints (`/api/v1/...`) with interactive Swagger docs at `http://127.0.0.1:8000/docs` (in development).
-- 🎛️ **Main Kanban Board:** Dynamic column CRUD, flexible vertical column heights (`h-fit max-h-full`), card counters, and quick card creation.
-- 🖱️ **Optimistic Drag-and-Drop:** Move cards between columns and reorder using Sortable.js + HTMX background updates.
+- 🎛️ **Main Kanban Board:** Dynamic column CRUD, inline column title editing, flexible vertical column heights (`h-fit max-h-full`), card counters, and quick card creation.
+- 🖱️ **Optimistic Drag-and-Drop:** Drag and drop cards vertically/cross-column or reorder columns horizontally using Sortable.js with automatic asynchronous position index persistence (`PATCH /api/v1/columns/{id}/move` & `/cards/{id}/move`).
 - 🖐️ **Drag-to-Scroll Canvas Panning:** Click and drag on empty canvas space to pan horizontal and vertical board views with `cursor-grab` visual feedback.
 - 🔍 **Real-Time Filters & Search:** Dynamic card filtering by title, description, priority (High/Medium/Low), and assignee.
 - 📝 **Card Detail Modal:** Inline title & description editing, priority selector, due date picker, interactive checklist with live progress bar ("2/5 completed"), assignee selector (restricted to accepted members), and deletion modal.
-- 📑 **Sidebar Navigation:** "Trilho" logo, board switching, "Pending Invitations" section, "Create New Board" modal, and active board team member listing.
+- 📑 **Collapsible Sidebar Navigation:** "Trilho" logo, collapsible desktop sidebar (`w-4.5rem` icon mode with state persistence), off-canvas mobile drawer with hamburger toggle, board switching, "Pending Invitations" section, "Create New Board" modal, and active board member management.
 
 ---
 

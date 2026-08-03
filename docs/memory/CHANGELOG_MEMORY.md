@@ -2,6 +2,20 @@
 
 Chronological record of major technical milestones, architectural updates, and context changes for **Trilho**.
 
+## [1.1.0] - 2026-08-03
+### Added & Improved
+- **Inline Column Title Editing**: Enabled instant inline column title editing directly within column headers (`enableColumnTitleEdit` & `cancelColumnTitleEdit` JS handlers) with `POST /columns/{column_id}/title` web route.
+- **Column Reordering & Drag-and-Drop**:
+  - Implemented REST API column move endpoint (`PATCH /api/v1/columns/{column_id}/move`) accepting `ColumnMove` schema to re-index column order across boards.
+  - Integrated **Sortable.js** horizontal column drag-and-drop (`group: 'kanban-columns'`, handle `.column-header`) with automatic asynchronous backend persistence.
+  - Added global `window.isColumnDragging` state flag to prevent accidental inline editing execution during drag gestures.
+- **Strict Board Owner Authorization**: Enforced backend authorization (`403 Forbidden`) and frontend conditional rendering for board title editing, board settings, member removal, and board deletion—restricting actions strictly to board owners (`owner_id`).
+- **Card Assignee Access Restriction**: Enforced that card assignees (`assignee_id`) must be accepted/confirmed board members (`400 Bad Request` if unconfirmed or non-member).
+- **Collapsible Responsive Sidebar & Board Layout**:
+  - Implemented collapsible desktop sidebar (`w-64` to `w-4.5rem` icon-only mode) with `localStorage` state persistence (`sidebar_contracted`).
+  - Added off-canvas mobile drawer (`-translate-x-full` to `translate-x-0`) with backdrop overlay (`#sidebar-backdrop`) and hamburger menu toggle.
+  - Implemented flexible vertical column height (`h-fit max-h-full items-start`) and smooth-scroll canvas panning.
+
 ## [1.0.0] - 2026-08-01
 ### Added
 - Initial project specification and implementation plan created in `prompt.md`.

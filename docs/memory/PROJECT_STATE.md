@@ -7,7 +7,7 @@ Current architecture, active components, data models, and system status for **Tr
 - **Database:** MongoDB Atlas (`mongodb+srv://...`) via Motor async driver & Beanie ODM with `certifi` TLS CA configuration.
 - **Framework:** FastAPI (`^0.115.0`) with Jinja2 & HTMX presentation layer.
 - **Security:** Strict production `SECRET_KEY` validation, secure cookies (`secure=_is_production`), `CORSMiddleware`, disabled `/docs` & `/redoc` in production, non-root Docker execution (`appuser:10001`), **Owner-Only Board Editing & Deletion Enforcement (`403 Forbidden`)**, **Confirmed Board Member Card Assignee Restrictions (`400 Bad Request`)**.
-- **Features:** Sortable.js drag-and-drop, Drag-to-Scroll Canvas Panning, Flexible Vertical Column Heights, Board User Invitations System (pending tags, sidebar pending invitations list, accept/decline flows, member removal), real-time HTMX filtering, card detail modal.
+- **Features:** Sortable.js card & column drag-and-drop reordering (`PATCH /api/v1/columns/{id}/move`), inline column title editing, Collapsible Desktop Sidebar (`w-4.5rem`) & Mobile Drawer, Drag-to-Scroll Canvas Panning, Flexible Vertical Column Heights, Board User Invitations System (pending tags, sidebar pending invitations list, accept/decline flows, member removal), real-time HTMX filtering, card detail modal.
 
 ## Active Data Models (MongoDB / Beanie ODM)
 - `User`: User accounts, emails, bcrypt password hashes (`pwdlib`), avatar URLs.
