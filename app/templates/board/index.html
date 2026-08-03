@@ -394,8 +394,40 @@
         }
     }
 
-    // Initialize Sortable.js Drag & Drop on Kanban Columns
+    // Initialize Sortable.js Drag & Drop on Kanban Columns and Cards
     function initSortable() {
+        // 1. Column Drag & Drop (Horizontal)
+        const container = document.getElementById('columns-container');
+        if (container) {
+            new Sortable(container, {
+                group: 'kanban-columns',
+                draggable: '.column-item',
+                handle: '.column-header',
+                filter: '.cards-list, form, button, input, select, textarea, a',
+                preventOnFilter: false,
+                animation: 150,
+                direction: 'horizontal',
+                ghostClass: 'opacity-40',
+                dragClass: 'scale-[1.01]',
+                onEnd: function (evt) {
+                    const itemEl = evt.item;
+                    const columnId = itemEl.getAttribute('data-column-id');
+                    const newOrder = evt.newIndex;
+
+                    fetch(`/api/v1/columns/${columnId}/move`, {
+                        method: 'PATCH',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            new_order: newOrder
+                        })
+                    });
+                }
+            });
+        }
+
+        // 2. Cards Drag & Drop (Vertical / Cross-column)
         const lists = document.querySelectorAll('.cards-list');
         lists.forEach(list => {
             new Sortable(list, {
@@ -419,17 +451,13 @@
                             target_column_id: targetColumnId,
                             new_order: newOrder
                         })
-                    }).then(res => {
-                        if (res.ok) {
-                            showSaveStatus('Saved to DB');
-                        }
                     });
                 }
             });
         });
     }
 
-    // Drag-to-Scroll Canvas Panning (Click & Drag outside cards/inputs to scroll canvas)
+    // Drag-to-Scroll Canvas Panning (Click & Drag outside cards/headers/inputs to scroll canvas)
     function initDragToScroll() {
         const wrapper = document.getElementById('columns-container-wrapper');
         if (!wrapper) return;
@@ -445,8 +473,8 @@
         wrapper.addEventListener('mousedown', (e) => {
             if (e.button !== 0) return;
 
-            // Ignore interactive elements, cards, inputs, buttons, links, forms, modals
-            if (e.target.closest('button, input, select, textarea, a, .card-item, form, label, #modal-container')) {
+            // Ignore interactive elements, cards, column headers, inputs, buttons, links, forms, modals
+            if (e.target.closest('button, input, select, textarea, a, .card-item, .column-header, form, label, #modal-container')) {
                 return;
             }
 

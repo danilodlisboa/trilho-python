@@ -5,7 +5,7 @@ from app.models.board import Board
 from app.models.card import Card
 from app.models.column import Column
 from app.models.user import User
-from app.schemas.column import ColumnCreate, ColumnOut, ColumnUpdate
+from app.schemas.column import ColumnCreate, ColumnMove, ColumnOut, ColumnUpdate
 
 router = APIRouter(prefix="/columns", tags=["Columns"])
 
@@ -53,6 +53,38 @@ async def update_column(column_id: str, column_in: ColumnUpdate, current_user: U
     
     await col.save()
     await col.fetch_all_links()
+    return ColumnOut(
+        id=str(col.id),
+        board_id=str(col.board_id.id),
+        title=col.title,
+        order=col.order,
+        created_at=col.created_at
+    )
+
+@router.patch("/{column_id}/move", response_model=ColumnOut)
+async def move_column(column_id: str, move_in: ColumnMove, current_user: User = Depends(get_current_user)):
+    """Moves a column and updates order index across board columns (for Drag-and-Drop)."""
+    try:
+        col = await Column.get(PydanticObjectId(column_id))
+    except Exception:
+        col = None
+    if not col:
+        raise HTTPException(status_code=404, detail="Column not found")
+
+    col.order = move_in.new_order
+    await col.save()
+
+    # Re-index board columns
+    await col.fetch_all_links()
+    board_cols = await Column.find(Column.board_id.id == col.board_id.id).sort(Column.order).to_list()
+    for idx, c in enumerate(board_cols):
+        if c.id != col.id:
+            if idx >= move_in.new_order:
+                c.order = idx + 1
+            else:
+                c.order = idx
+            await c.save()
+
     return ColumnOut(
         id=str(col.id),
         board_id=str(col.board_id.id),

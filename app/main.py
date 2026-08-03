@@ -25,8 +25,8 @@ app = FastAPI(
     description="Trello-like project management application in pure Python, FastAPI, and MongoDB.",
     version="1.0.0",
     lifespan=lifespan,
-    docs_url=None if is_production else "/docs",
-    redoc_url=None if is_production else "/redoc",
+    docs_url="/docs",
+    redoc_url="/redoc",
 )
 
 # CORS Middleware — restrict origins in production

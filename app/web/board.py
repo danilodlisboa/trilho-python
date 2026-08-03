@@ -408,6 +408,22 @@ async def delete_column_web(column_id: str, current_user: User = Depends(get_cur
     
     return Response(headers={"HX-Redirect": f"/board/{board_id}"})
 
+@router.post("/columns/{column_id}/title")
+async def update_column_title_web(
+    column_id: str,
+    title: str = Form(...),
+    current_user: User = Depends(get_current_user_web)
+):
+    try:
+        col = await Column.get(PydanticObjectId(column_id))
+    except Exception:
+        raise HTTPException(status_code=404, detail="Column not found")
+    
+    col.title = title
+    await col.save()
+    board_id = get_link_id(col.board_id)
+    return RedirectResponse(url=f"/board/{board_id}", status_code=status.HTTP_303_SEE_OTHER)
+
 # Card Quick Create Action
 @router.post("/cards/create-quick")
 async def create_card_quick_web(
