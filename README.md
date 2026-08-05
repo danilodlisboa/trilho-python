@@ -2,8 +2,6 @@
 
 **Trilho** is a modern, high-performance, Trello-like Kanban project management application built entirely in **Python** using **FastAPI**, **Jinja2 Templates**, **HTMX**, **Tailwind CSS**, **Lucide icons**, and **Sortable.js** for drag-and-drop interactivity, backed exclusively by **MongoDB**.
 
-The project includes a **decoupled REST API** (`/api/v1/...`) with auto-generated OpenAPI/Swagger documentation (`/docs`) capable of serving mobile applications, web frontends, and external third-party integrations.
-
 ---
 
 ## 🛠️ Required Tech Stack (Actively Maintained & Python 3.14 Compatible)
@@ -12,9 +10,9 @@ The project includes a **decoupled REST API** (`/api/v1/...`) with auto-generate
 - **Backend Framework:** FastAPI `^0.115.0` (ASGI Web Framework) + Uvicorn `^0.34.0`
 - **Data Validation & Schemas:** Pydantic `^2.10.0`
 - **Database & ODM:** MongoDB `v7.0+` with **Motor** `^3.6.0` (official async driver) & **Beanie ODM** `^1.27.0` (Pydantic-based async ODM)
-- **Authentication:** JWT with `PyJWT ^2.10.0`, `OAuth2PasswordBearer`, and password hashing via `pwdlib[bcrypt] ^0.2.0`
+- **Authentication:** JWT session cookies with `PyJWT ^2.10.0` and password hashing via `pwdlib[bcrypt] ^0.2.0`
 - **Interactivity & State:** HTMX `^2.0.4` (dynamic page swaps, search filters, and modals without full reloads)
-- **Drag & Drop:** Sortable.js `^1.15.6` (integrated via HTMX / REST API with immediate optimistic UI updates)
+- **Drag & Drop:** Sortable.js `^1.15.6` (integrated via HTMX with immediate optimistic UI updates)
 - **Styling & Icons:** Tailwind CSS `^4.0.0` (Dark Mode default) + Lucide icons (`lucide ^0.469.0`)
 - **Testing Suite:** `pytest ^8.3.4`, `pytest-asyncio ^0.25.0`, `httpx ^0.28.1`, `pytest-playwright ^0.6.0`, `pytest-cov ^6.0.0`
 
@@ -22,12 +20,11 @@ The project includes a **decoupled REST API** (`/api/v1/...`) with auto-generate
 
 ## 📋 Features & Capabilities
 
-- 🔐 **Authentication & Security Hardening:** User registration, login, JWT session generation, `secure` cookies (`secure=_is_production`), `CORSMiddleware`, strict `SECRET_KEY` validation on startup, and disabled Swagger docs in production.
+- 🔐 **Authentication & Security Hardening:** User registration, login, JWT session generation, `secure` cookies (`secure=_is_production`), `CORSMiddleware`, and strict `SECRET_KEY` validation on startup.
 - 🗄️ **MongoDB Schemas:** Single database engine with collections for `users`, `boards`, `columns`, `cards`, and embedded `checklist` / `invitations` items configured with `certifi` TLS CA bundles for cloud Atlas clusters.
 - 💌 **User Invitations System:** Invite members by email, pending invitation tags (`'pending'`), sidebar pending invitations list with Accept / Decline flow, owner member management, and strict card assignee validation.
-- 🔌 **Decoupled REST API:** Standalone REST endpoints (`/api/v1/...`) with interactive Swagger docs at `http://127.0.0.1:8000/docs` (in development).
 - 🎛️ **Main Kanban Board:** Dynamic column CRUD, inline column title editing, flexible vertical column heights (`h-fit max-h-full`), card counters, and quick card creation.
-- 🖱️ **Optimistic Drag-and-Drop:** Drag and drop cards vertically/cross-column or reorder columns horizontally using Sortable.js with automatic asynchronous position index persistence (`PATCH /api/v1/columns/{id}/move` & `/cards/{id}/move`).
+- 🖱️ **Optimistic Drag-and-Drop:** Drag and drop cards vertically/cross-column or reorder columns horizontally using Sortable.js with automatic asynchronous position index persistence (`PATCH /columns/{id}/move` & `/cards/{id}/move`).
 - 🖐️ **Drag-to-Scroll Canvas Panning:** Click and drag on empty canvas space to pan horizontal and vertical board views with `cursor-grab` visual feedback.
 - 🔍 **Real-Time Filters & Search:** Dynamic card filtering by title, description, priority (High/Medium/Low), and assignee.
 - 📝 **Card Detail Modal:** Inline title & description editing, priority selector, due date & time picker (`<input type="datetime-local">`), interactive checklist with live progress bar ("2/5 completed"), assignee selector (restricted to accepted members), and deletion modal.
@@ -76,14 +73,13 @@ uv run python -m tools.deploy_gcp
 ```
 
 - **Web Interface:** Open `http://127.0.0.1:8000` in your browser.
-- **Interactive Swagger API Docs:** Open `http://127.0.0.1:8000/docs` (development mode).
 
 ---
 
 ## 🧪 Running Tests
 ```bash
-# Run unit & API integration tests
-uv run pytest tests/test_api tests/test_web -v
+# Run Web UI integration tests
+uv run pytest tests/test_web -v
 
 # Run with test coverage
 uv run pytest --cov=app --cov-report=term-missing
@@ -93,7 +89,7 @@ uv run pytest --cov=app --cov-report=term-missing
 
 ## 📚 Project Documentation
 Detailed technical documentation is available under `docs/`:
-- [`docs/01_ARCHITECTURE.md`](docs/01_ARCHITECTURE.md): System design, decoupled REST API, user invitations, canvas drag-to-scroll, and HTMX layer.
+- [`docs/01_ARCHITECTURE.md`](docs/01_ARCHITECTURE.md): System design, Jinja2/HTMX architecture, user invitations, canvas drag-to-scroll, and HTMX layer.
 - [`docs/02_DATABASE.md`](docs/02_DATABASE.md): MongoDB schema specs, Beanie ODM documents, BoardInvitation model, and indexing.
-- [`docs/03_AUTHENTICATION.md`](docs/03_AUTHENTICATION.md): Security implementation, JWT, secure cookies, and production hardening.
+- [`docs/03_AUTHENTICATION.md`](docs/03_AUTHENTICATION.md): Security implementation, JWT session cookies, and production hardening.
 - [`docs/GETTING_STARTED.md`](docs/GETTING_STARTED.md): Step-by-step developer setup guide.

@@ -4,6 +4,13 @@ Chronological record of major technical milestones, architectural updates, and c
 
 ## [1.2.0] - 2026-08-05
 ### Added & Improved
+- **Removal of `app/api` and REST API Subsystem**:
+  - Removed `app/api/` directory (`auth.py`, `boards.py`, `cards.py`, `columns.py`, `custom_fields.py`, `seed.py`).
+  - Migrated `app/api/v1/deps.py` to [`app/web/deps.py`](app/web/deps.py) holding Web authentication dependencies.
+  - Transferred `PATCH /columns/{column_id}/move` and `PATCH /cards/{card_id}/move` drag-and-drop reordering routes to [`app/web/board.py`](app/web/board.py).
+  - Updated fetch endpoint URLs in [`app/static/js/kanban.js`](app/static/js/kanban.js) to point to `/columns/{id}/move` and `/cards/{id}/move`.
+  - Cleaned up [`app/main.py`](app/main.py) to remove `/api/v1` router mounts and OpenAPI interactive docs (`/docs`).
+  - Removed `tests/test_api/` test directory and updated [`tests/test_web/`](tests/test_web/) integration tests to use Web routes.
 - **Header Board Title Inline Edit Redirect Fix**:
   - Fixed `update_board_title_web` in [`app/web/board.py`](app/web/board.py) to return a `RedirectResponse(url=f"/board/{board_id}", status_code=status.HTTP_303_SEE_OTHER)` instead of returning a single HTML `<h1 ...>` element, preventing standard form submissions (`onchange="this.form.submit()"`) from navigating to a blank fragment page at `/board/{board_id}/title`.
   - Added Web UI integration test coverage in [`tests/test_web/test_views.py`](tests/test_web/test_views.py).

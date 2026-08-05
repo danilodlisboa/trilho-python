@@ -5,7 +5,7 @@ from fastapi.security import OAuth2PasswordBearer
 from app.core.security import decode_access_token
 from app.models.user import User
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=False)
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/login", auto_error=False)
 
 async def get_current_user_optional(
     request: Request,
@@ -31,7 +31,7 @@ async def get_current_user(
     request: Request,
     user: Optional[User] = Depends(get_current_user_optional)
 ) -> User:
-    """Dependency for REST API routes returning 401 JSON error on unauthenticated access."""
+    """Dependency returning 401 error on unauthenticated access."""
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

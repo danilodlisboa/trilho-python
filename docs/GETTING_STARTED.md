@@ -26,8 +26,6 @@ uv run uvicorn app.main:app --reload --port 8000
 
 ## 3. URLs
 - **Web App:** `http://127.0.0.1:8000`
-- **Swagger REST API Docs:** `http://127.0.0.1:8000/docs`
-- **ReDoc API Docs:** `http://127.0.0.1:8000/redoc`
 
 ## 4. Test Credentials
 - **Email:** `admin@trilho.com`

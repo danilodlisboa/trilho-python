@@ -82,51 +82,40 @@ async def test_web_card_main_and_internal_props(async_client: AsyncClient):
     }, follow_redirects=True)
     assert col_res.status_code == 200
 
-    # 2. Create Card via API for precise ID retrieval
-    api_card_res = await client.post("/api/v1/cards/", json={
+    # 2. Get Column ID and Create Card via Web form
+    col_id = str(col_res.text).split('data-column-id="')[1].split('"')[0] if 'data-column-id="' in col_res.text else board_id
+    quick_res = await client.post("/cards/create-quick", data={
         "board_id": board_id,
-        "column_id": "000000000000000000000000",
+        "column_id": col_id,
         "title": "E2E Card Web Props"
-    })
-    # Create card via API with valid board_id & default first column
-    search_res = await client.get(f"/board/{board_id}/search")
-    assert search_res.status_code == 200
+    }, follow_redirects=True)
+    assert quick_res.status_code == 200
 
-    # Add card via API
+    # Extract card_id from board HTML
+    card_id = str(quick_res.text).split('data-card-id="')[1].split('"')[0]
+
     # 3. Web Modal Render Test
-    # Test card modal HTML rendering
-    # Register card via REST API
-    reg_card = await client.post("/api/v1/cards/", json={
-        "board_id": board_id,
-        "column_id": str(dash_res.text).split('data-column-id="')[1].split('"')[0] if 'data-column-id="' in dash_res.text else board_id,
-        "title": "E2E Card Web Props",
-        "priority": "medium"
+    modal_res = await client.get(f"/cards/{card_id}/modal")
+    assert modal_res.status_code == 200
+    assert "Sub-task Checklist" in modal_res.text
+
+    # 4. Web Edit Main Props (title & priority & description)
+    update_web_res = await client.post(f"/cards/{card_id}/update", data={
+        "title": "Updated E2E Card Title",
+        "description": "Updated Web Description",
+        "priority": "high"
+    }, headers={"HX-Request": "true"})
+    assert update_web_res.status_code == 200
+    assert update_web_res.headers.get("HX-Redirect") == f"/board/{board_id}"
+
+    # 5. Web Add Internal Prop (Checklist Sub-task)
+    add_chk_res = await client.post(f"/cards/{card_id}/checklist/add", data={
+        "text": "Sub-task item 1"
     })
-    if reg_card.status_code == 201:
-        card_id = reg_card.json()["id"]
+    assert add_chk_res.status_code == 200
+    assert "Sub-task item 1" in add_chk_res.text
 
-        # Fetch Modal
-        modal_res = await client.get(f"/cards/{card_id}/modal")
-        assert modal_res.status_code == 200
-        assert "Sub-task Checklist" in modal_res.text
-
-        # 4. Web Edit Main Props (title & priority & description)
-        update_web_res = await client.post(f"/cards/{card_id}/update", data={
-            "title": "Updated E2E Card Title",
-            "description": "Updated Web Description",
-            "priority": "high"
-        }, headers={"HX-Request": "true"})
-        assert update_web_res.status_code == 200
-        assert update_web_res.headers.get("HX-Redirect") == f"/board/{board_id}"
-
-        # 5. Web Add Internal Prop (Checklist Sub-task)
-        add_chk_res = await client.post(f"/cards/{card_id}/checklist/add", data={
-            "text": "Sub-task item 1"
-        })
-        assert add_chk_res.status_code == 200
-        assert "Sub-task item 1" in add_chk_res.text
-
-        # 6. Web Delete Card
-        del_card_res = await client.delete(f"/cards/{card_id}")
-        assert del_card_res.status_code == 200
-        assert del_card_res.headers.get("HX-Redirect") == f"/board/{board_id}"
+    # 6. Web Delete Card
+    del_card_res = await client.delete(f"/cards/{card_id}")
+    assert del_card_res.status_code == 200
+    assert del_card_res.headers.get("HX-Redirect") == f"/board/{board_id}"

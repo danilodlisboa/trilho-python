@@ -41,7 +41,7 @@
                     const columnId = itemEl.getAttribute('data-column-id');
                     const newOrder = evt.newIndex;
 
-                    fetch(`/api/v1/columns/${columnId}/move`, {
+                    fetch(`/columns/${columnId}/move`, {
                         method: 'PATCH',
                         headers: {
                             'Content-Type': 'application/json',
@@ -71,7 +71,7 @@
                     const targetColumnId = evt.to.getAttribute('data-column-id');
                     const newOrder = evt.newIndex;
 
-                    fetch(`/api/v1/cards/${cardId}/move`, {
+                    fetch(`/cards/${cardId}/move`, {
                         method: 'PATCH',
                         headers: {
                             'Content-Type': 'application/json',

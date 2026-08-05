@@ -28,23 +28,16 @@ async def get_web_client_with_board_card(async_client: AsyncClient, email: str =
     }, follow_redirects=True)
     assert col_res.status_code == 200
 
-    # Get Card ID from board page
-    board_page = await async_client.get(f"/board/{board_id}")
-    # Create Card via REST API for exact ID
-    token_res = await async_client.post("/api/v1/auth/login", data={"username": email, "password": "password123"})
-    token = token_res.json()["access_token"]
-    api_headers = {"Authorization": f"Bearer {token}"}
-
-    cols = await async_client.get(f"/api/v1/columns/?board_id={board_id}", headers=api_headers)
-    column_id = cols.json()[0]["id"]
-
-    card_res = await async_client.post("/api/v1/cards/", json={
+    # Extract Column ID and create Card via Web quick create
+    column_id = str(col_res.text).split('data-column-id="')[1].split('"')[0] if 'data-column-id="' in col_res.text else board_id
+    card_quick_res = await async_client.post("/cards/create-quick", data={
         "board_id": board_id,
         "column_id": column_id,
         "title": "Web Card for Custom Fields"
-    }, headers=api_headers)
-    card_id = card_res.json()["id"]
+    }, follow_redirects=True)
+    assert card_quick_res.status_code == 200
 
+    card_id = str(card_quick_res.text).split('data-card-id="')[1].split('"')[0]
     return async_client, board_id, card_id
 
 

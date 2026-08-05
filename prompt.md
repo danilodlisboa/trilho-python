@@ -1,6 +1,6 @@
 # Project Specification: Trilho (Pure Python, FastAPI & MongoDB Stack)
 
-Create a Trello-like project management application named **"Trilho"** built in **Python** using **FastAPI**, **Jinja2 Templates**, **HTMX**, **Tailwind CSS**, **Lucide icons**, and **Sortable.js** for drag-and-drop interactivity, backed exclusively by **MongoDB**. The backend must function as a decoupled REST API (`/api/v1/...`) to serve web, mobile, or third-party apps.
+Create a Trello-like project management application named **"Trilho"** built in **Python** using **FastAPI**, **Jinja2 Templates**, **HTMX**, **Tailwind CSS**, **Lucide icons**, and **Sortable.js** for drag-and-drop interactivity, backed exclusively by **MongoDB**.
 
 ---
 
@@ -9,10 +9,10 @@ Create a Trello-like project management application named **"Trilho"** built in 
 - **Backend Framework:** FastAPI `^0.115.0` (ASGI Web Framework) + Uvicorn `^0.34.0` (ASGI Server)
 - **Data Validation & Schemas:** Pydantic `^2.10.0` (Native FastAPI schema engine)
 - **Database & ODM:** MongoDB `v7.0+` with **Motor** `^3.6.0` (Official MongoDB async driver) & **Beanie ODM** `^1.27.0` (Actively maintained Pydantic-based async ODM)
-- **Authentication & Security:** JWT with **`PyJWT ^2.10.0`**, `OAuth2PasswordBearer`, and password hashing via **`pwdlib[bcrypt] ^0.2.0`** / `bcrypt ^4.2.0`
+- **Authentication & Security:** JWT session cookies with **`PyJWT ^2.10.0`** and password hashing via **`pwdlib[bcrypt] ^0.2.0`** / `bcrypt ^4.2.0`
 - **Template Engine:** Jinja2 `^3.1.5`
 - **Interactivity & State:** HTMX `^2.0.4` (for dynamic page swaps, filters, and modal loading without page reloads)
-- **Drag & Drop:** Sortable.js `^1.15.6` (integrated via HTMX / REST API with immediate optimistic UI updates)
+- **Drag & Drop:** Sortable.js `^1.15.6` (integrated via HTMX with immediate optimistic UI updates)
 - **Styling & UI:** Tailwind CSS `^4.0.0` (Dark Mode default) + Lucide icons `lucide ^0.469.0`
 - **Testing Suite:**
   - `pytest ^8.3.4` (Test runner)
@@ -29,7 +29,7 @@ Create a Trello-like project management application named **"Trilho"** built in 
   - Registration with Name, Email, and Password (salted password hash with `pwdlib/bcrypt`).
   - User login generating JWT session.
 - **Route Protection:**
-  - FastAPI middleware / dependencies (`Depends(get_current_user)`) blocking unauthenticated access to `/board` and `/dashboard`.
+  - FastAPI middleware / dependencies (`Depends(get_current_user_web)`) blocking unauthenticated access to `/board` and `/dashboard`.
 - **User Header:**
   - Display photo/avatar, name, and email of the authenticated user.
   - **Sign Out** button.
@@ -41,17 +41,6 @@ Create a Trello-like project management application named **"Trilho"** built in 
 - **`Board` Collection:** `_id`, `title`, `description`, `ownerId` (ref User), `members` (Array of User IDs), `createdAt`.
 - **`Column` Collection:** `_id`, `boardId`, `title`, `order` (Number), `createdAt`.
 - **`Card` Collection:** `_id`, `columnId`, `boardId`, `title`, `description`, `priority` ("high" | "medium" | "low"), `dueDate` (Date), `assigneeId` (ref User), `checklist` (Array: `{ id, text, completed }`), `order` (Number), `createdAt`.
-
----
-
-## 3. DECOUPLED REST API (FOR EXTERNAL & MOBILE APPS)
-- Decoupled RESTful API endpoints (`/api/v1/...`) providing JSON endpoints for external clients (Mobile, Web, CLI):
-  - `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `GET /api/v1/auth/me`
-  - `GET/POST /api/v1/boards`, `GET/PUT/DELETE /api/v1/boards/{id}`
-  - `POST /api/v1/columns`, `PUT/DELETE /api/v1/columns/{id}`
-  - `POST /api/v1/cards`, `PUT/DELETE /api/v1/cards/{id}`, `PATCH /api/v1/cards/{id}/move`
-  - `POST/PATCH/DELETE /api/v1/cards/{id}/checklist`
-  - `POST /api/v1/seed`
 
 ---
 

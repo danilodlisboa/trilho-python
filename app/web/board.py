@@ -5,12 +5,14 @@ from beanie import PydanticObjectId
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, Response, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
-from app.api.v1.deps import get_current_user_web
+from app.web.deps import get_current_user_web
 from app.models.board import Board
 from app.models.card import Card, ChecklistItem, PriorityEnum
 from app.models.column import Column
 from app.models.custom_field import CustomFieldDefinition, CustomFieldType, CustomFieldValue
 from app.models.user import User
+from app.schemas.card import CardMove
+from app.schemas.column import ColumnMove
 
 router = APIRouter(tags=["Web Board"])
 templates = Jinja2Templates(directory="app/templates")
@@ -430,6 +432,36 @@ async def update_column_title_web(
     board_id = get_link_id(col.board_id)
     return RedirectResponse(url=f"/board/{board_id}", status_code=status.HTTP_303_SEE_OTHER)
 
+@router.patch("/columns/{column_id}/move")
+async def move_column_web(
+    column_id: str,
+    move_in: ColumnMove,
+    current_user: User = Depends(get_current_user_web)
+):
+    """Moves a column and updates order index across board columns (for Drag-and-Drop)."""
+    try:
+        col = await Column.get(PydanticObjectId(column_id))
+    except Exception:
+        col = None
+    if not col:
+        raise HTTPException(status_code=404, detail="Column not found")
+
+    col.order = move_in.new_order
+    await col.save()
+
+    # Re-index board columns
+    await col.fetch_all_links()
+    board_cols = await Column.find(Column.board_id.id == col.board_id.id).sort(Column.order).to_list()
+    for idx, c in enumerate(board_cols):
+        if c.id != col.id:
+            if idx >= move_in.new_order:
+                c.order = idx + 1
+            else:
+                c.order = idx
+            await c.save()
+
+    return {"status": "success", "column_id": str(col.id), "new_order": col.order}
+
 # Card Quick Create Action
 @router.post("/cards/create-quick")
 async def create_card_quick_web(
@@ -577,6 +609,38 @@ async def update_card_web(
     if request.headers.get("HX-Request"):
         return Response(headers={"HX-Redirect": f"/board/{board_id}"})
     return RedirectResponse(url=f"/board/{board_id}", status_code=status.HTTP_303_SEE_OTHER)
+
+@router.patch("/cards/{card_id}/move")
+async def move_card_web(
+    card_id: str,
+    move_in: CardMove,
+    current_user: User = Depends(get_current_user_web)
+):
+    """Moves a card to a target column and updates order index (for Drag-and-Drop)."""
+    try:
+        card = await Card.get(PydanticObjectId(card_id))
+        target_column = await Column.get(PydanticObjectId(move_in.target_column_id))
+    except Exception:
+        card = target_column = None
+    
+    if not card or not target_column:
+        raise HTTPException(status_code=404, detail="Card or Target Column not found")
+
+    card.column_id = target_column
+    card.order = move_in.new_order
+    await card.save()
+
+    # Re-index target column cards
+    col_cards = await Card.find(Card.column_id.id == target_column.id).sort(Card.order).to_list()
+    for idx, c in enumerate(col_cards):
+        if c.id != card.id:
+            if idx >= move_in.new_order:
+                c.order = idx + 1
+            else:
+                c.order = idx
+            await c.save()
+
+    return {"status": "success", "card_id": str(card.id), "target_column_id": str(target_column.id), "new_order": card.order}
 
 
 # Custom Fields Web Routes
