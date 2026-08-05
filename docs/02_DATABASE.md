@@ -55,6 +55,8 @@
 - `name`: `str` (e.g. "Sprint", "Story Points", "Environment")
 - `field_type`: `Enum` (`"text"` | `"number"` | `"select"`)
 - `options`: `List[str]` (Defined choices if `field_type == "select"`)
+- `is_default`: `bool` (Whether this custom field automatically attaches to newly created cards)
+- `default_value`: `Optional[str]` (Pre-populated default value for newly created cards)
 - `created_at`: `datetime`
 
 #### Embedded `CustomFieldValue` Model

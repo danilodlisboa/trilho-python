@@ -49,6 +49,8 @@ All presentation styling and client-side JavaScript logic are strictly separated
 ### 4. Custom Field Management System
 - **Board-Scoped Custom Field Library:** Custom fields are defined at the `Board` level (`board_id: Link[Board]`), restricting custom field definitions (`text`, `number`, `select`) strictly to the board they are created on.
 - **Cross-Board Security Isolation:** Listing, creating, attaching, or detaching custom fields is restricted to accepted board members (`403 Forbidden` if unauthorized). Attaching a custom field definition from Board A to a card in Board B is rejected (`400 Bad Request`).
+- **Default Fields & Automatic Card Attachment:** Board members can toggle custom fields as **Default** (`is_default`) and specify an optional **Default Value** (`default_value`). Newly created cards on the board automatically include all default custom fields pre-populated with default values.
+- **Sidebar Management & Tags:** Active default fields are displayed in the board sidebar as UX-friendly tag pills showing field name, type badge, and default value preview, accompanied by a "Manage Default Fields" modal controller.
 - **Dynamic Select Items:** When defining a `select` custom field, dynamic text inputs allow adding custom choice options (`options`).
 - **Card Attachment & Modal Integration:** Cards display attached custom fields with type-appropriate controls (`<input type="text">`, `<input type="number">`, or `<select>`), saving values directly into `card.custom_fields`.
 

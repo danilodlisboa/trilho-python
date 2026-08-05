@@ -4,6 +4,15 @@ Chronological record of major technical milestones, architectural updates, and c
 
 ## [1.2.0] - 2026-08-05
 ### Added & Improved
+- **Default Custom Fields Management & Auto-Attachment Feature**:
+  - Added `is_default: bool = False` and `default_value: Optional[str] = None` to [`CustomFieldDefinition`](app/models/custom_field.py) and Pydantic schemas in [`app/schemas/custom_field.py`](app/schemas/custom_field.py).
+  - Implemented automatic default fields attachment on card creation in REST API ([`app/api/v1/cards.py`](app/api/v1/cards.py)) and Web UI ([`app/web/board.py`](app/web/board.py)).
+  - Created Default Fields Management Modal ([`app/templates/partials/default_fields_modal.html`](app/templates/partials/default_fields_modal.html)) with inline field creation panel (`+ Add Field Form`) and Web controllers (`/board/{board_id}/default-fields/...`).
+  - Added Default Fields sidebar section with tag badges, type indicators, default value previews, and management modal trigger in [`app/templates/board/index.html`](app/templates/board/index.html).
+  - Fixed `NameError: name 'board_index_web' is not defined` and added `HX-Refresh: true` header in `save_default_fields_web` in [`app/web/board.py`](app/web/board.py).
+  - Wrapped [`app/static/js/kanban.js`](app/static/js/kanban.js) in an IIFE initialization guard (`if (window.trilhoKanbanModuleLoaded) return;`), preventing `Uncaught SyntaxError: Identifier 'isCanvasDragging' has already been declared` if scripts are re-evaluated.
+  - Added REST API endpoint `PATCH /api/v1/custom-fields/{field_id}/default` in [`app/api/v1/custom_fields.py`](app/api/v1/custom_fields.py).
+  - Added unit/integration tests in [`tests/test_api/test_custom_fields.py`](tests/test_api/test_custom_fields.py) and [`tests/test_web/test_custom_fields_web.py`](tests/test_web/test_custom_fields_web.py).
 - **Card Assignee Board Link Resolution Fix**:
   - Fixed `AttributeError: 'Link' object has no attribute 'fetch_all_links'` in [`app/web/board.py`](app/web/board.py) (`update_card_web`) and [`app/api/v1/cards.py`](app/api/v1/cards.py) (`update_card`) by invoking `await card.fetch_all_links()` prior to dereferencing `card.board_id`.
 - **Database Utility Scripts Enhancements & Target Database Parameterization**:

@@ -121,3 +121,35 @@ async def test_create_text_custom_field_web(async_client: AsyncClient):
     detach_res = await client.post(f"/cards/{card_id}/custom-fields/detach/{field_id}", headers={"HX-Request": "true"})
     assert detach_res.status_code == 200
     assert f"custom_field_{field_id}" not in detach_res.text
+
+
+@pytest.mark.asyncio
+async def test_default_fields_web_modal_flow(async_client: AsyncClient):
+    """Verifies Web HTMX default fields modal render and saving default field status."""
+    client, board_id, card_id = await get_web_client_with_board_card(async_client, "default_web@trilho.com")
+
+    # First create a custom field for this board via card modal
+    await client.post(f"/cards/{card_id}/custom-fields/create", data={
+        "name": "Sprint",
+        "field_type": "text"
+    }, headers={"HX-Request": "true"})
+
+    # 1. GET Default Fields Modal HTML
+    modal_res = await client.get(f"/board/{board_id}/default-fields/modal")
+    assert modal_res.status_code == 200
+    assert "Default Fields Management" in modal_res.text
+    assert "Sprint" in modal_res.text
+
+    import re
+    field_id_match = re.search(r'name="is_default_([a-f0-9]{24})"', modal_res.text)
+    assert field_id_match is not None
+    field_id = field_id_match.group(1)
+
+    # 2. POST Save Default Fields Form setting Sprint as Default with default value 'Sprint 42'
+    save_res = await client.post(f"/board/{board_id}/default-fields/save", data={
+        f"is_default_{field_id}": "on",
+        f"default_value_{field_id}": "Sprint 42"
+    }, headers={"HX-Request": "true"})
+    assert save_res.status_code == 200
+    assert "Default Fields" in save_res.text
+    assert "Sprint 42" in save_res.text

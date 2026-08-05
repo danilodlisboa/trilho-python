@@ -1,0 +1,136 @@
+<div class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-6 relative animate-in fade-in zoom-in-95 duration-200">
+        
+        <!-- Header -->
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 rounded-xl">
+                    <i data-lucide="sliders" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-slate-100">Default Fields Management</h3>
+                    <p class="text-xs text-slate-400">Configure default custom fields automatically added to new cards on <span class="text-indigo-400 font-semibold">{{ board.title }}</span></p>
+                </div>
+            </div>
+            <button onclick="document.getElementById('modal-container').innerHTML = ''" class="text-slate-400 hover:text-slate-200 p-1 rounded-lg hover:bg-slate-800 transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Form -->
+        <form hx-post="/board/{{ board.id }}/default-fields/save" hx-target="#columns-container-wrapper" hx-swap="outerHTML" class="space-y-5">
+            
+            {% if custom_fields %}
+            <div class="space-y-4 max-h-[50vh] overflow-y-auto pr-1">
+                {% for f in custom_fields %}
+                <div class="p-4 bg-slate-950/60 border border-slate-800 rounded-xl space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-semibold text-slate-200">{{ f.name }}</span>
+                            <span class="px-2 py-0.5 text-[10px] font-semibold bg-slate-800 text-slate-400 rounded-full border border-slate-700 uppercase tracking-wider">
+                                {{ f.field_type.value }}
+                            </span>
+                        </div>
+                        
+                        <!-- Toggle Switch -->
+                        <label class="relative inline-flex items-center cursor-pointer gap-2">
+                            <input type="checkbox" name="is_default_{{ f.id }}" {% if f.is_default %}checked{% endif %} class="sr-only peer">
+                            <div class="w-9 h-5 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
+                            <span class="text-xs text-slate-400 font-medium">Default</span>
+                        </label>
+                    </div>
+
+                    <!-- Default Value Input -->
+                    <div>
+                        <label class="block text-[11px] font-medium text-slate-400 mb-1">Default Value (Optional)</label>
+                        {% if f.field_type.value == 'select' %}
+                        <select name="default_value_{{ f.id }}" class="w-full px-3 py-1.5 text-xs bg-slate-900 border border-slate-800 rounded-lg text-slate-200 focus:outline-none focus:border-indigo-500">
+                            <option value="">-- No Default Choice --</option>
+                            {% for opt in f.options %}
+                            <option value="{{ opt }}" {% if f.default_value == opt %}selected{% endif %}>{{ opt }}</option>
+                            {% endfor %}
+                        </select>
+                        {% elif f.field_type.value == 'number' %}
+                        <input type="number" name="default_value_{{ f.id }}" value="{{ f.default_value or '' }}" placeholder="Enter default number..." class="w-full px-3 py-1.5 text-xs bg-slate-900 border border-slate-800 rounded-lg text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-500">
+                        {% else %}
+                        <input type="text" name="default_value_{{ f.id }}" value="{{ f.default_value or '' }}" placeholder="Enter default text..." class="w-full px-3 py-1.5 text-xs bg-slate-900 border border-slate-800 rounded-lg text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-500">
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="p-6 text-center bg-slate-950/40 border border-dashed border-slate-800 rounded-xl space-y-1.5">
+                <i data-lucide="tag-off" class="w-7 h-7 text-slate-600 mx-auto"></i>
+                <p class="text-xs text-slate-400">No custom fields defined for this board yet.</p>
+            </div>
+            {% endif %}
+
+            <!-- Section: Add New Custom Field directly inside modal -->
+            <div class="border-t border-slate-800 pt-4">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Create & Configure New Field</span>
+                    <button type="button" onclick="document.getElementById('add-new-field-panel').classList.toggle('hidden')" class="text-xs text-indigo-400 hover:text-indigo-300 font-semibold flex items-center gap-1">
+                        <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                        <span>+ Add Field Form</span>
+                    </button>
+                </div>
+
+                <div id="add-new-field-panel" class="hidden p-4 bg-slate-950/80 border border-indigo-500/30 rounded-xl space-y-3 animate-in fade-in duration-150">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Field Name</label>
+                        <input type="text" name="new_field_name" placeholder="e.g. Sprint, Environment, Story Points" class="w-full px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Field Type</label>
+                            <select name="new_field_type" onchange="if(this.value==='select'){document.getElementById('new-field-options-box').classList.remove('hidden')}else{document.getElementById('new-field-options-box').classList.add('hidden')}" class="w-full px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+                                <option value="text">Text (Free text input)</option>
+                                <option value="number">Number (Numeric input)</option>
+                                <option value="select">Select (Dropdown list)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Set as Default?</label>
+                            <div class="flex items-center gap-2 pt-1.5">
+                                <input type="checkbox" name="new_field_is_default" checked class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-indigo-600 focus:ring-indigo-500">
+                                <span class="text-xs text-slate-300 font-medium">Active Default</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Options Container for Select Type -->
+                    <div id="new-field-options-box" class="hidden space-y-2 p-3 bg-slate-900 border border-purple-500/20 rounded-lg">
+                        <div class="flex items-center justify-between">
+                            <label class="block text-[11px] font-semibold text-purple-300">Dropdown Choice Items</label>
+                            <button type="button" onclick="const list=document.getElementById('new-options-list'); const div=document.createElement('div'); div.className='flex items-center gap-2'; div.innerHTML='<input type=\"text\" name=\"new_field_options\" placeholder=\"Choice option...\" class=\"flex-1 px-3 py-1 bg-slate-950 border border-slate-800 rounded text-xs text-slate-200\">'; list.appendChild(div);" class="text-[11px] text-purple-400 hover:text-purple-300 font-medium">
+                                + Add Choice
+                            </button>
+                        </div>
+                        <div id="new-options-list" class="space-y-1.5">
+                            <input type="text" name="new_field_options" placeholder="Choice option e.g. Dev" class="w-full px-3 py-1 bg-slate-950 border border-slate-800 rounded text-xs text-slate-200">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Initial Default Value (Optional)</label>
+                        <input type="text" name="new_field_default_value" placeholder="Default value pre-populated on new cards..." class="w-full px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-800">
+                <button type="button" onclick="document.getElementById('modal-container').innerHTML = ''" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium rounded-xl transition-colors">
+                    Cancel
+                </button>
+                <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl transition-all shadow-md shadow-indigo-600/20">
+                    Save Default Fields
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>

@@ -128,6 +128,9 @@ async def get_board_view(
         if m and not any(str(u.id) == str(m.id) for u in allowed_assignees):
             allowed_assignees.append(m)
 
+    board_cfs = await CustomFieldDefinition.find(CustomFieldDefinition.board_id.id == board.id).to_list()
+    default_fields = [f for f in board_cfs if f.is_default]
+
     return templates.TemplateResponse(
         request=request,
         name="board/index.html",
@@ -138,6 +141,8 @@ async def get_board_view(
             "pending_boards": pending_boards,
             "columns_data": columns_data,
             "all_users": allowed_assignees,
+            "default_fields": default_fields,
+            "board_custom_fields": board_cfs,
             "search_query": q or "",
             "selected_priority": priority or "all",
             "selected_assignee": assignee_id or "all",
@@ -444,11 +449,26 @@ async def create_card_quick_web(
         raise HTTPException(status_code=404, detail="Board or Column not found")
     
     existing = await Card.find(Card.column_id.id == col.id).to_list()
+
+    board_cfs = await CustomFieldDefinition.find(CustomFieldDefinition.board_id.id == board.id).to_list()
+    default_cfs = [f for f in board_cfs if f.is_default]
+    initial_custom_fields = [
+        CustomFieldValue(
+            field_id=str(df.id),
+            name=df.name,
+            field_type=df.field_type,
+            value=df.default_value,
+            options=df.options
+        )
+        for df in default_cfs
+    ]
+
     card = Card(
         board_id=board,
         column_id=col,
         title=title,
         priority=PriorityEnum.MEDIUM,
+        custom_fields=initial_custom_fields,
         order=len(existing)
     )
     await card.insert()
@@ -812,3 +832,136 @@ async def delete_checklist_web(request: Request, card_id: str, item_id: str, cur
             "progress_percentage": progress_percentage
         }
     )
+
+
+# Default Fields Management Web Routes
+@router.get("/board/{board_id}/default-fields/modal", response_class=HTMLResponse)
+async def get_default_fields_modal_web(
+    request: Request,
+    board_id: str,
+    current_user: User = Depends(get_current_user_web)
+):
+    try:
+        board = await Board.get(PydanticObjectId(board_id))
+    except Exception:
+        raise HTTPException(status_code=404, detail="Board not found")
+    if not board:
+        raise HTTPException(status_code=404, detail="Board not found")
+
+    await board.fetch_all_links()
+    is_owner = board.owner_id and str(board.owner_id.id) == str(current_user.id)
+    is_member = any(str(m.id) == str(current_user.id) for m in board.member_ids if m)
+    if not is_owner and not is_member:
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    board_cfs = await CustomFieldDefinition.find(CustomFieldDefinition.board_id.id == board.id).to_list()
+
+    return templates.TemplateResponse(
+        request=request,
+        name="partials/default_fields_modal.html",
+        context={
+            "board": board,
+            "custom_fields": board_cfs,
+            "current_user": current_user,
+            "str": str
+        }
+    )
+
+
+@router.post("/board/{board_id}/default-fields/create", response_class=HTMLResponse)
+async def create_default_field_modal_web(
+    request: Request,
+    board_id: str,
+    current_user: User = Depends(get_current_user_web)
+):
+    try:
+        board = await Board.get(PydanticObjectId(board_id))
+    except Exception:
+        raise HTTPException(status_code=404, detail="Board not found")
+    if not board:
+        raise HTTPException(status_code=404, detail="Board not found")
+
+    await board.fetch_all_links()
+    is_owner = board.owner_id and str(board.owner_id.id) == str(current_user.id)
+    is_member = any(str(m.id) == str(current_user.id) for m in board.member_ids if m)
+    if not is_owner and not is_member:
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    form_data = await request.form()
+    name = str(form_data.get("new_field_name", "")).strip()
+    field_type = str(form_data.get("new_field_type", "text")).strip()
+    raw_options = form_data.getlist("new_field_options")
+    options = [str(opt).strip() for opt in raw_options if str(opt).strip()] if field_type == "select" else []
+    is_default = "new_field_is_default" in form_data
+    def_val = form_data.get("new_field_default_value")
+    default_value = str(def_val).strip() if def_val and str(def_val).strip() else None
+
+    if name:
+        field_def = CustomFieldDefinition(
+            board_id=board,
+            name=name,
+            field_type=CustomFieldType(field_type),
+            options=options,
+            is_default=is_default,
+            default_value=default_value
+        )
+        await field_def.create()
+
+    return await get_default_fields_modal_web(request, board_id, current_user=current_user)
+
+
+@router.post("/board/{board_id}/default-fields/save", response_class=HTMLResponse)
+async def save_default_fields_web(
+    request: Request,
+    board_id: str,
+    current_user: User = Depends(get_current_user_web)
+):
+    try:
+        board = await Board.get(PydanticObjectId(board_id))
+    except Exception:
+        raise HTTPException(status_code=404, detail="Board not found")
+    if not board:
+        raise HTTPException(status_code=404, detail="Board not found")
+
+    await board.fetch_all_links()
+    is_owner = board.owner_id and str(board.owner_id.id) == str(current_user.id)
+    is_member = any(str(m.id) == str(current_user.id) for m in board.member_ids if m)
+    if not is_owner and not is_member:
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    form_data = await request.form()
+    board_cfs = await CustomFieldDefinition.find(CustomFieldDefinition.board_id.id == board.id).to_list()
+
+    for field in board_cfs:
+        field_id_str = str(field.id)
+        is_def = f"is_default_{field_id_str}" in form_data
+        def_val = form_data.get(f"default_value_{field_id_str}")
+
+        field.is_default = is_def
+        field.default_value = str(def_val).strip() if def_val and str(def_val).strip() else None
+        await field.save()
+
+    # Check if a new field form was submitted alongside existing field defaults
+    new_name = str(form_data.get("new_field_name", "")).strip()
+    if new_name:
+        new_field_type = str(form_data.get("new_field_type", "text")).strip()
+        raw_options = form_data.getlist("new_field_options")
+        new_options = [str(opt).strip() for opt in raw_options if str(opt).strip()] if new_field_type == "select" else []
+        new_is_default = "new_field_is_default" in form_data
+        new_def_val = form_data.get("new_field_default_value")
+        new_default_value = str(new_def_val).strip() if new_def_val and str(new_def_val).strip() else None
+
+        field_def = CustomFieldDefinition(
+            board_id=board,
+            name=new_name,
+            field_type=CustomFieldType(new_field_type),
+            options=new_options,
+            is_default=new_is_default,
+            default_value=new_default_value
+        )
+        await field_def.create()
+
+    if request.headers.get("HX-Request") == "true":
+        return Response(status_code=200, headers={"HX-Refresh": "true"})
+
+    return await get_board_view(request, board_id, current_user=current_user)

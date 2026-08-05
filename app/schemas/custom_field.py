@@ -9,6 +9,13 @@ class CustomFieldCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=100)
     field_type: CustomFieldType
     options: List[str] = Field(default_factory=list)
+    is_default: bool = False
+    default_value: Optional[str] = None
+
+
+class CustomFieldDefaultUpdate(BaseModel):
+    is_default: bool
+    default_value: Optional[str] = None
 
 
 class CustomFieldResponse(BaseModel):
@@ -17,6 +24,8 @@ class CustomFieldResponse(BaseModel):
     name: str
     field_type: CustomFieldType
     options: List[str] = Field(default_factory=list)
+    is_default: bool = False
+    default_value: Optional[str] = None
     created_at: datetime
 
 

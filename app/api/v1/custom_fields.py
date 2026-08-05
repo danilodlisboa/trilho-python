@@ -6,7 +6,7 @@ from app.models.board import Board
 from app.models.card import Card
 from app.models.custom_field import CustomFieldDefinition, CustomFieldValue
 from app.models.user import User
-from app.schemas.custom_field import CustomFieldCreate, CustomFieldResponse, CustomFieldValueSchema
+from app.schemas.custom_field import CustomFieldCreate, CustomFieldDefaultUpdate, CustomFieldResponse, CustomFieldValueSchema
 
 router = APIRouter(prefix="/custom-fields", tags=["Custom Fields"])
 
@@ -52,6 +52,8 @@ async def list_custom_fields(
             name=f.name,
             field_type=f.field_type,
             options=f.options,
+            is_default=f.is_default,
+            default_value=f.default_value,
             created_at=f.created_at
         )
         for f in board_fields
@@ -70,7 +72,9 @@ async def create_custom_field(
         board_id=board,
         name=field_in.name,
         field_type=field_in.field_type,
-        options=[opt.strip() for opt in field_in.options if opt.strip()] if field_in.field_type == "select" else []
+        options=[opt.strip() for opt in field_in.options if opt.strip()] if field_in.field_type == "select" else [],
+        is_default=field_in.is_default,
+        default_value=field_in.default_value
     )
     await field_def.create()
     return CustomFieldResponse(
@@ -79,6 +83,8 @@ async def create_custom_field(
         name=field_def.name,
         field_type=field_def.field_type,
         options=field_def.options,
+        is_default=field_def.is_default,
+        default_value=field_def.default_value,
         created_at=field_def.created_at
     )
 
@@ -177,3 +183,36 @@ async def detach_custom_field_from_card(
         )
         for cf in card.custom_fields
     ]
+
+
+@router.patch("/{field_id}/default", response_model=CustomFieldResponse)
+async def update_custom_field_default(
+    field_id: str,
+    update_in: CustomFieldDefaultUpdate,
+    current_user: User = Depends(get_current_user)
+):
+    """Update is_default and default_value for a custom field definition."""
+    try:
+        field_def = await CustomFieldDefinition.get(PydanticObjectId(field_id))
+    except Exception:
+        raise HTTPException(status_code=404, detail="Custom field definition not found")
+    if not field_def:
+        raise HTTPException(status_code=404, detail="Custom field definition not found")
+
+    await field_def.fetch_all_links()
+    board = await check_board_access(get_link_id(field_def.board_id), current_user)
+
+    field_def.is_default = update_in.is_default
+    field_def.default_value = update_in.default_value.strip() if update_in.default_value else None
+    await field_def.save()
+
+    return CustomFieldResponse(
+        id=str(field_def.id),
+        board_id=str(board.id),
+        name=field_def.name,
+        field_type=field_def.field_type,
+        options=field_def.options,
+        is_default=field_def.is_default,
+        default_value=field_def.default_value,
+        created_at=field_def.created_at
+    )

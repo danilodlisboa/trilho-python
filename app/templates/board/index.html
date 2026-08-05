@@ -100,6 +100,50 @@
             </div>
             {% endif %}
 
+            <!-- Default Custom Fields Section -->
+            <div class="mb-6">
+                <div class="flex items-center justify-between mb-3 sidebar-center-contracted">
+                    <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-400 uppercase tracking-wider sidebar-hide-contracted">
+                        <i data-lucide="sliders" class="w-3.5 h-3.5 text-indigo-400"></i>
+                        <span>Default Fields</span>
+                    </div>
+                    <button hx-get="/board/{{ active_board.id }}/default-fields/modal" hx-target="#modal-container" hx-swap="innerHTML"
+                        class="text-xs text-indigo-400 hover:text-indigo-300 font-semibold p-1 hover:bg-slate-800 rounded transition-colors sidebar-hide-contracted flex items-center gap-1"
+                        title="Manage Default Fields">
+                        <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+                        <span>Manage</span>
+                    </button>
+                </div>
+
+                <div class="space-y-1.5 sidebar-hide-contracted">
+                    {% if default_fields %}
+                    {% for df in default_fields %}
+                    <div class="flex items-center justify-between p-2 bg-slate-900/80 border border-slate-800 rounded-xl text-xs"
+                        title="Auto-added to new cards: {{ df.name }}{% if df.default_value %} = {{ df.default_value }}{% endif %}">
+                        <div class="flex items-center gap-2 overflow-hidden">
+                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0"></span>
+                            <span class="font-medium text-slate-200 truncate">{{ df.name }}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            {% if df.default_value %}
+                            <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-indigo-500/20 text-indigo-300 rounded border border-indigo-500/30 truncate max-w-[80px]">
+                                {{ df.default_value }}
+                            </span>
+                            {% endif %}
+                            <span class="px-1.5 py-0.5 text-[9px] font-bold bg-slate-800 text-slate-400 rounded uppercase">
+                                {{ df.field_type.value }}
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="p-2.5 bg-slate-900/40 border border-dashed border-slate-800/80 rounded-xl text-[11px] text-slate-500 text-center">
+                        <span>No default fields set</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
             <!-- Team Members Assigned to Active Board -->
             <div>
                 <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3 sidebar-hide-contracted">

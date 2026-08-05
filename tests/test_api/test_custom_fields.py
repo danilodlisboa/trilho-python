@@ -123,3 +123,43 @@ async def test_cross_board_custom_field_isolation(async_client: AsyncClient):
     attach_b_res = await async_client.post(f"/api/v1/custom-fields/cards/{card_b_id}/attach/{field_a_id}", headers=headers_b)
     assert attach_b_res.status_code == 400
     assert "does not belong to this board" in attach_b_res.json()["detail"]
+
+
+@pytest.mark.asyncio
+async def test_default_custom_fields_and_auto_attachment(async_client: AsyncClient):
+    """Verifies creating a default custom field, setting default value, and auto-attaching to new cards."""
+    headers, board_id, column_id, _ = await setup_custom_field_environment(async_client, "default_cf@trilho.com")
+
+    # Create custom field set as default with default value
+    cf_res = await async_client.post("/api/v1/custom-fields", json={
+        "board_id": board_id,
+        "name": "Environment",
+        "field_type": "select",
+        "options": ["Dev", "Staging", "Prod"],
+        "is_default": True,
+        "default_value": "Staging"
+    }, headers=headers)
+    assert cf_res.status_code == 201
+    field_id = cf_res.json()["id"]
+    assert cf_res.json()["is_default"] is True
+    assert cf_res.json()["default_value"] == "Staging"
+
+    # Create a new card on this board
+    new_card_res = await async_client.post("/api/v1/cards/", json={
+        "board_id": board_id,
+        "column_id": column_id,
+        "title": "Card with Auto Default Fields"
+    }, headers=headers)
+    assert new_card_res.status_code == 201
+    card_data = new_card_res.json()
+    assert len(card_data["custom_fields"]) == 1
+    assert card_data["custom_fields"][0]["name"] == "Environment"
+    assert card_data["custom_fields"][0]["value"] == "Staging"
+
+    # Update default status via PATCH /api/v1/custom-fields/{field_id}/default
+    patch_res = await async_client.patch(f"/api/v1/custom-fields/{field_id}/default", json={
+        "is_default": False,
+        "default_value": None
+    }, headers=headers)
+    assert patch_res.status_code == 200
+    assert patch_res.json()["is_default"] is False

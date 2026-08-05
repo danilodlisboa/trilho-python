@@ -80,6 +80,20 @@ async def create_card(card_in: CardCreate, current_user: User = Depends(get_curr
     existing_cards = await Card.find(Card.column_id.id == col.id).to_list()
     next_order = len(existing_cards)
 
+    from app.models.custom_field import CustomFieldDefinition, CustomFieldValue
+    board_cfs = await CustomFieldDefinition.find(CustomFieldDefinition.board_id.id == board.id).to_list()
+    default_cfs = [f for f in board_cfs if f.is_default]
+    initial_custom_fields = [
+        CustomFieldValue(
+            field_id=str(df.id),
+            name=df.name,
+            field_type=df.field_type,
+            value=df.default_value,
+            options=df.options
+        )
+        for df in default_cfs
+    ]
+
     card = Card(
         board_id=board,
         column_id=col,
@@ -88,6 +102,7 @@ async def create_card(card_in: CardCreate, current_user: User = Depends(get_curr
         priority=card_in.priority,
         due_date=card_in.due_date,
         assignee_id=assignee,
+        custom_fields=initial_custom_fields,
         order=next_order
     )
     await card.insert()
