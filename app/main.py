@@ -25,12 +25,12 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-# CORS Middleware — restrict origins in production
+# CORS Middleware — allow origins dynamically for Web, Insomnia, and API clients
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"] if not is_production else [],
+    allow_origin_regex=r"https?://.*",
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allow_methods=["*"],
     allow_headers=["*"],
 )
 

@@ -29,7 +29,7 @@ Create a Trello-like project management application named **"Trilho"** built in 
   - Registration with Name, Email, and Password (salted password hash with `pwdlib/bcrypt`).
   - User login generating JWT session.
 - **Route Protection:**
-  - FastAPI middleware / dependencies (`Depends(get_current_user_web)`) blocking unauthenticated access to `/board` and `/dashboard`.
+  - FastAPI middleware / dependencies (`Depends(get_current_user)`) blocking unauthenticated access to `/board` and `/dashboard`.
 - **User Header:**
   - Display photo/avatar, name, and email of the authenticated user.
   - **Sign Out** button.

@@ -156,3 +156,38 @@ async def test_web_drag_and_drop_move(async_client: AsyncClient):
     })
     assert col_move_res.status_code == 200
     assert col_move_res.json()["status"] == "ok"
+
+
+@pytest.mark.asyncio
+async def test_token_endpoint_external_integration(async_client: AsyncClient):
+    """Verifies POST /token endpoint for external API integrations (Insomnia / Postman)."""
+    email = "external_token_user@trilho.com"
+    await async_client.post("/register", data={
+        "name": "External Integration User",
+        "email": email,
+        "password": "password123"
+    })
+    from app.models.user import User
+    user = await User.find_one(User.email == email)
+    user.is_verified = True
+    await user.save()
+
+    # 1. Test POST /token with JSON
+    token_json_res = await async_client.post("/token", json={
+        "email": email,
+        "password": "password123"
+    })
+    assert token_json_res.status_code == 200
+    json_data = token_json_res.json()
+    assert "access_token" in json_data
+    assert json_data["token_type"] == "bearer"
+
+    # 2. Test POST /token with OAuth2 Form data (username & password)
+    token_form_res = await async_client.post("/token", data={
+        "username": email,
+        "password": "password123"
+    })
+    assert token_form_res.status_code == 200
+    form_data = token_form_res.json()
+    assert "access_token" in form_data
+    assert form_data["token_type"] == "bearer"

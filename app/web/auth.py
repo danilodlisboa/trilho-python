@@ -1,6 +1,6 @@
 from fastapi import HTTPException
 from typing import Optional
-from fastapi import APIRouter, BackgroundTasks, Form, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, Request, Response, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from app.core.config import settings
@@ -14,11 +14,12 @@ from app.core.security import (
     hash_password,
     verify_password,
 )
+from fastapi.security import OAuth2PasswordRequestForm
 from app.models.user import User
+from app.schemas.auth import TokenResponse
 
 router = APIRouter(tags=["Web Auth"])
 templates = Jinja2Templates(directory="app/templates")
-_is_production = settings.ENVIRONMENT.lower() == "production"
 
 from app.services import auth_service
 
@@ -57,11 +58,46 @@ async def login_action(
         key="trilho_access_token",
         value=token,
         httponly=True,
-        secure=_is_production,
+        secure=False,
         max_age=60 * 60 * 24,
         samesite="lax"
     )
     return response
+
+
+@router.post("/token", response_model=TokenResponse)
+async def login_for_access_token(request: Request):
+    """Token endpoint for external API integrations (Insomnia, Postman, Mobile, CLI)."""
+    email_val = None
+    pass_val = None
+
+    # 1. Try reading JSON body
+    try:
+        body = await request.json()
+        if isinstance(body, dict):
+            email_val = body.get("email") or body.get("username")
+            pass_val = body.get("password")
+    except Exception:
+        pass
+
+    # 2. Try reading Form data (OAuth2 form or standard form)
+    if not email_val or not pass_val:
+        try:
+            form = await request.form()
+            email_val = form.get("username") or form.get("email")
+            pass_val = form.get("password")
+        except Exception:
+            pass
+
+    if not email_val or not pass_val:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="email (or username) and password are required"
+        )
+
+    user = await auth_service.authenticate_user(email=email_val, password=pass_val)
+    token = create_access_token(subject=str(user.id))
+    return TokenResponse(access_token=token, token_type="bearer")
 
 @router.get("/register", response_class=HTMLResponse)
 async def register_page(request: Request, error: Optional[str] = None):
@@ -250,7 +286,7 @@ async def verify_email_page(request: Request, token: Optional[str] = None):
         key="trilho_access_token",
         value=access_token,
         httponly=True,
-        secure=_is_production,
+        secure=False,
         max_age=60 * 60 * 24,
         samesite="lax"
     )

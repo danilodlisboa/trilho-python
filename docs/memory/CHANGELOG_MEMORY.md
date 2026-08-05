@@ -14,6 +14,7 @@ Chronological record of major technical milestones, architectural updates, and c
   - Updated [`app/static/js/kanban.js`](app/static/js/kanban.js) drag-and-drop fetch calls to target `/board/...` endpoints.
   - Created [`app/web/deps.py`](app/web/deps.py) to decouple web authentication dependencies from `app/api/`.
   - Removed all legacy `/api/v1` router imports and inclusions from [`app/main.py`](app/main.py).
+  - Added `POST /token` endpoint returning `TokenResponse` (`access_token`, `token_type: bearer`) for external API clients, Insomnia, Postman, and CLI integrations.
   - Deprecated legacy `app/api/` folder and updated web test suite in [`tests/test_web/test_views.py`](tests/test_web/test_views.py).
 
 ## [1.2.0] - 2026-08-05

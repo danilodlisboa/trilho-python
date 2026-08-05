@@ -5,7 +5,7 @@ from beanie import PydanticObjectId
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, Response, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
-from app.web.deps import get_current_user_web
+from app.web.deps import get_current_user
 from app.models.board import Board
 from app.models.card import Card, ChecklistItem, PriorityEnum
 from app.models.column import Column
@@ -44,12 +44,40 @@ async def get_user_boards(user: User) -> tuple[list[Board], list[Board]]:
                 pending_boards.append(b)
     return user_boards, pending_boards
 
-@router.get("/", response_class=HTMLResponse)
+@router.get("/boards")
+async def list_user_boards(current_user: User = Depends(get_current_user)):
+    """Returns list of boards owned by or shared with the authenticated user (JSON format)."""
+    user_boards, pending_boards = await get_user_boards(current_user)
+    return {
+        "boards": [
+            {
+                "id": str(b.id),
+                "title": b.title,
+                "description": b.description,
+                "owner_id": str(b.owner_id.id) if b.owner_id else "",
+                "created_at": b.created_at,
+                "is_owner": str(b.owner_id.id) == str(current_user.id) if b.owner_id else False
+            }
+            for b in user_boards
+        ],
+        "pending_invitations": [
+            {
+                "id": str(b.id),
+                "title": b.title,
+                "description": b.description,
+                "owner": b.owner_id.name if b.owner_id else ""
+            }
+            for b in pending_boards
+        ]
+    }
+
+
+@router.api_route("/", methods=["GET", "POST"], response_class=HTMLResponse)
 async def root_redirect():
     return RedirectResponse(url="/dashboard", status_code=status.HTTP_303_SEE_OTHER)
 
-@router.get("/dashboard", response_class=HTMLResponse)
-async def dashboard(request: Request, current_user: User = Depends(get_current_user_web)):
+@router.api_route("/dashboard", methods=["GET", "POST"], response_class=HTMLResponse)
+async def dashboard(request: Request, current_user: User = Depends(get_current_user)):
     user_boards, pending_boards = await get_user_boards(current_user)
     if user_boards:
         return RedirectResponse(url=f"/board/{user_boards[0].id}", status_code=status.HTTP_303_SEE_OTHER)
@@ -71,14 +99,14 @@ async def dashboard(request: Request, current_user: User = Depends(get_current_u
     
     return RedirectResponse(url=f"/board/{board.id}", status_code=status.HTTP_303_SEE_OTHER)
 
-@router.get("/board/{board_id}", response_class=HTMLResponse)
+@router.api_route("/board/{board_id}", methods=["GET", "POST"], response_class=HTMLResponse)
 async def get_board_view(
     request: Request,
     board_id: str,
     q: Optional[str] = None,
     priority: Optional[str] = None,
     assignee_id: Optional[str] = None,
-    current_user: User = Depends(get_current_user_web)
+    current_user: User = Depends(get_current_user)
 ):
     try:
         board = await Board.get(PydanticObjectId(board_id))
@@ -132,6 +160,41 @@ async def get_board_view(
     board_cfs = await CustomFieldDefinition.find(CustomFieldDefinition.board_id.id == board.id).to_list()
     default_fields = [f for f in board_cfs if f.is_default]
 
+    is_json_client = (
+        "application/json" in request.headers.get("accept", "") or
+        "application/json" in request.headers.get("content-type", "")
+    )
+    if is_json_client:
+        return {
+            "board": {
+                "id": str(board.id),
+                "title": board.title,
+                "description": board.description,
+                "owner_id": str(board.owner_id.id) if board.owner_id else "",
+                "created_at": board.created_at
+            },
+            "columns": [
+                {
+                    "id": str(cd["column"].id),
+                    "title": cd["column"].title,
+                    "order": cd["column"].order,
+                    "cards": [
+                        {
+                            "id": str(c.id),
+                            "title": c.title,
+                            "description": c.description,
+                            "priority": c.priority.value,
+                            "due_date": c.due_date,
+                            "order": c.order,
+                            "assignee_id": str(c.assignee_id.id) if c.assignee_id else None
+                        }
+                        for c in cd["cards"]
+                    ]
+                }
+                for cd in columns_data
+            ]
+        }
+
     return templates.TemplateResponse(
         request=request,
         name="board/index.html",
@@ -159,7 +222,7 @@ async def board_search_htmx(
     q: Optional[str] = None,
     priority: Optional[str] = None,
     assignee_id: Optional[str] = None,
-    current_user: User = Depends(get_current_user_web)
+    current_user: User = Depends(get_current_user)
 ):
     try:
         board = await Board.get(PydanticObjectId(board_id))
@@ -204,7 +267,7 @@ async def board_search_htmx(
 async def create_board_web(
     title: str = Form(...),
     description: Optional[str] = Form(None),
-    current_user: User = Depends(get_current_user_web)
+    current_user: User = Depends(get_current_user)
 ):
     board = Board(
         title=title,
@@ -226,7 +289,7 @@ async def create_board_web(
 async def update_board_title_web(
     board_id: str,
     title: str = Form(...),
-    current_user: User = Depends(get_current_user_web)
+    current_user: User = Depends(get_current_user)
 ):
     try:
         board = await Board.get(PydanticObjectId(board_id))
@@ -247,7 +310,7 @@ async def update_board_settings_web(
     board_id: str,
     title: str = Form(...),
     description: Optional[str] = Form(None),
-    current_user: User = Depends(get_current_user_web)
+    current_user: User = Depends(get_current_user)
 ):
     try:
         board = await Board.get(PydanticObjectId(board_id))
@@ -269,7 +332,7 @@ async def invite_member_web(
     request: Request,
     board_id: str,
     email: str = Form(...),
-    current_user: User = Depends(get_current_user_web)
+    current_user: User = Depends(get_current_user)
 ):
     try:
         board = await Board.get(PydanticObjectId(board_id))
@@ -297,7 +360,7 @@ async def invite_member_web(
 @router.post("/board/{board_id}/invitations/accept")
 async def accept_invitation_web(
     board_id: str,
-    current_user: User = Depends(get_current_user_web)
+    current_user: User = Depends(get_current_user)
 ):
     try:
         board = await Board.get(PydanticObjectId(board_id))
@@ -321,7 +384,7 @@ async def accept_invitation_web(
 @router.post("/board/{board_id}/invitations/decline")
 async def decline_invitation_web(
     board_id: str,
-    current_user: User = Depends(get_current_user_web)
+    current_user: User = Depends(get_current_user)
 ):
     try:
         board = await Board.get(PydanticObjectId(board_id))
@@ -341,7 +404,7 @@ async def decline_invitation_web(
 async def remove_member_web(
     board_id: str,
     identifier: str,
-    current_user: User = Depends(get_current_user_web)
+    current_user: User = Depends(get_current_user)
 ):
     try:
         board = await Board.get(PydanticObjectId(board_id))
@@ -361,7 +424,7 @@ async def remove_member_web(
 
 # Delete Board Web (Board Owner Only)
 @router.delete("/board/{board_id}")
-async def delete_board_web(board_id: str, current_user: User = Depends(get_current_user_web)):
+async def delete_board_web(board_id: str, current_user: User = Depends(get_current_user)):
     await board_service.delete_board(board_id, current_user)
     return Response(headers={"HX-Redirect": "/dashboard"})
 
@@ -371,7 +434,7 @@ async def create_column_web(
     request: Request,
     board_id: str = Form(...),
     title: str = Form(...),
-    current_user: User = Depends(get_current_user_web)
+    current_user: User = Depends(get_current_user)
 ):
     try:
         board = await Board.get(PydanticObjectId(board_id))
@@ -385,7 +448,7 @@ async def create_column_web(
     return RedirectResponse(url=f"/board/{board_id}", status_code=status.HTTP_303_SEE_OTHER)
 
 @router.delete("/columns/{column_id}")
-async def delete_column_web(column_id: str, current_user: User = Depends(get_current_user_web)):
+async def delete_column_web(column_id: str, current_user: User = Depends(get_current_user)):
     try:
         col = await Column.get(PydanticObjectId(column_id))
     except Exception:
@@ -403,7 +466,7 @@ async def delete_column_web(column_id: str, current_user: User = Depends(get_cur
 async def update_column_title_web(
     column_id: str,
     title: str = Form(...),
-    current_user: User = Depends(get_current_user_web)
+    current_user: User = Depends(get_current_user)
 ):
     try:
         col = await Column.get(PydanticObjectId(column_id))
@@ -424,7 +487,7 @@ async def move_card_web(
     request: Request,
     target_column_id: Optional[str] = Form(None),
     new_order: Optional[int] = Form(None),
-    current_user: User = Depends(get_current_user_web)
+    current_user: User = Depends(get_current_user)
 ):
     if target_column_id is None or new_order is None:
         try:
@@ -452,7 +515,7 @@ async def move_column_web(
     column_id: str,
     request: Request,
     new_order: Optional[int] = Form(None),
-    current_user: User = Depends(get_current_user_web)
+    current_user: User = Depends(get_current_user)
 ):
     if new_order is None:
         try:
@@ -481,7 +544,7 @@ async def create_card_quick_web(
     board_id: str = Form(...),
     column_id: str = Form(...),
     title: str = Form(...),
-    current_user: User = Depends(get_current_user_web)
+    current_user: User = Depends(get_current_user)
 ):
     try:
         board = await Board.get(PydanticObjectId(board_id))
@@ -520,7 +583,7 @@ async def create_card_quick_web(
 
 # Card Detail Modal HTML Fetch
 @router.get("/cards/{card_id}/modal", response_class=HTMLResponse)
-async def card_modal_web(request: Request, card_id: str, current_user: User = Depends(get_current_user_web)):
+async def card_modal_web(request: Request, card_id: str, current_user: User = Depends(get_current_user)):
     try:
         card = await Card.get(PydanticObjectId(card_id))
     except Exception:
@@ -567,7 +630,7 @@ async def update_card_web(
     priority: Optional[str] = Form(None),
     due_date: Optional[str] = Form(None),
     assignee_id: Optional[str] = Form(None),
-    current_user: User = Depends(get_current_user_web)
+    current_user: User = Depends(get_current_user)
 ):
     try:
         card = await Card.get(PydanticObjectId(card_id))
@@ -628,7 +691,7 @@ async def update_card_web(
 async def get_custom_fields_modal_web(
     request: Request,
     card_id: str,
-    current_user: User = Depends(get_current_user_web)
+    current_user: User = Depends(get_current_user)
 ):
     try:
         card = await Card.get(PydanticObjectId(card_id))
@@ -665,7 +728,7 @@ async def get_custom_fields_modal_web(
 async def create_and_attach_custom_field_web(
     request: Request,
     card_id: str,
-    current_user: User = Depends(get_current_user_web)
+    current_user: User = Depends(get_current_user)
 ):
     try:
         card = await Card.get(PydanticObjectId(card_id))
@@ -718,7 +781,7 @@ async def attach_custom_field_web(
     request: Request,
     card_id: str,
     field_id: str,
-    current_user: User = Depends(get_current_user_web)
+    current_user: User = Depends(get_current_user)
 ):
     try:
         card = await Card.get(PydanticObjectId(card_id))
@@ -765,7 +828,7 @@ async def detach_custom_field_web(
     request: Request,
     card_id: str,
     field_id: str,
-    current_user: User = Depends(get_current_user_web)
+    current_user: User = Depends(get_current_user)
 ):
     try:
         card = await Card.get(PydanticObjectId(card_id))
@@ -787,7 +850,7 @@ async def detach_custom_field_web(
     return await card_modal_web(request, card_id, current_user)
 
 @router.delete("/cards/{card_id}")
-async def delete_card_web(card_id: str, current_user: User = Depends(get_current_user_web)):
+async def delete_card_web(card_id: str, current_user: User = Depends(get_current_user)):
     try:
         card = await Card.get(PydanticObjectId(card_id))
     except Exception:
@@ -799,7 +862,7 @@ async def delete_card_web(card_id: str, current_user: User = Depends(get_current
 
 # Checklist Item HTMX actions
 @router.post("/cards/{card_id}/checklist/add", response_class=HTMLResponse)
-async def add_checklist_web(request: Request, card_id: str, text: str = Form(...), current_user: User = Depends(get_current_user_web)):
+async def add_checklist_web(request: Request, card_id: str, text: str = Form(...), current_user: User = Depends(get_current_user)):
     try:
         card = await Card.get(PydanticObjectId(card_id))
     except Exception:
@@ -825,7 +888,7 @@ async def add_checklist_web(request: Request, card_id: str, text: str = Form(...
     )
 
 @router.post("/cards/{card_id}/checklist/{item_id}/toggle", response_class=HTMLResponse)
-async def toggle_checklist_web(request: Request, card_id: str, item_id: str, current_user: User = Depends(get_current_user_web)):
+async def toggle_checklist_web(request: Request, card_id: str, item_id: str, current_user: User = Depends(get_current_user)):
     try:
         card = await Card.get(PydanticObjectId(card_id))
     except Exception:
@@ -853,7 +916,7 @@ async def toggle_checklist_web(request: Request, card_id: str, item_id: str, cur
     )
 
 @router.delete("/cards/{card_id}/checklist/{item_id}", response_class=HTMLResponse)
-async def delete_checklist_web(request: Request, card_id: str, item_id: str, current_user: User = Depends(get_current_user_web)):
+async def delete_checklist_web(request: Request, card_id: str, item_id: str, current_user: User = Depends(get_current_user)):
     try:
         card = await Card.get(PydanticObjectId(card_id))
     except Exception:
@@ -883,7 +946,7 @@ async def delete_checklist_web(request: Request, card_id: str, item_id: str, cur
 async def get_default_fields_modal_web(
     request: Request,
     board_id: str,
-    current_user: User = Depends(get_current_user_web)
+    current_user: User = Depends(get_current_user)
 ):
     try:
         board = await Board.get(PydanticObjectId(board_id))
@@ -916,7 +979,7 @@ async def get_default_fields_modal_web(
 async def create_default_field_modal_web(
     request: Request,
     board_id: str,
-    current_user: User = Depends(get_current_user_web)
+    current_user: User = Depends(get_current_user)
 ):
     try:
         board = await Board.get(PydanticObjectId(board_id))
@@ -958,7 +1021,7 @@ async def create_default_field_modal_web(
 async def save_default_fields_web(
     request: Request,
     board_id: str,
-    current_user: User = Depends(get_current_user_web)
+    current_user: User = Depends(get_current_user)
 ):
     try:
         board = await Board.get(PydanticObjectId(board_id))
