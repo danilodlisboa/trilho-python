@@ -45,5 +45,22 @@
 - `due_date`: `Optional[datetime]`
 - `assignee_id`: `Optional[Link[User]]` (Restricted strictly to accepted board members)
 - `checklist`: `List[ChecklistItem]` (Embedded list of sub-tasks)
+- `custom_fields`: `List[CustomFieldValue]` (Embedded list of attached custom field values)
 - `order`: `int`
 - `created_at`: `datetime`
+
+### 5. `CustomFieldDefinition` Collection (`custom_field_definitions`)
+- `_id`: `ObjectId`
+- `user_id`: `Link[User]` (Owner/creator of the custom field definition, usable across any board)
+- `name`: `str` (e.g. "Sprint", "Story Points", "Environment")
+- `field_type`: `Enum` (`"text"` | `"number"` | `"select"`)
+- `options`: `List[str]` (Defined choices if `field_type == "select"`)
+- `created_at`: `datetime`
+
+#### Embedded `CustomFieldValue` Model
+- `field_id`: `str` (Ref ID to `CustomFieldDefinition`)
+- `name`: `str` (Field name display label)
+- `field_type`: `Enum` (`"text"` | `"number"` | `"select"`)
+- `value`: `Optional[str]` (Selected or entered value string)
+- `options`: `List[str]` (Options list cached for `select` type)
+

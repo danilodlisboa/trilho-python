@@ -11,4 +11,6 @@ Explicit user directives, architectural preferences, and instructions for **Tril
 6. **Main Branch Memory Increments:** Update `AGENTS.md` and `docs/memory/*` only on the `main` branch.
 7. **Python 3.14 Compatibility:** Ensure all libraries (`pwdlib`, `PyJWT`, `Beanie`, `Pydantic v2`) run warning-free on Python 3.14.
 8. **Automatic Documentation & Memory Maintenance:** Every significant code change, UI control enhancement, model update, or architectural tweak MUST automatically be documented in project docs (`README.md`, `docs/*`) and memory logs (`docs/memory/CHANGELOG_MEMORY.md`, `docs/memory/PROJECT_STATE.md`, `docs/memory/USER_DIRECTIVES.md`).
+9. **Mandatory Comprehensive Test Implementation:** Whenever implementing new features or making critical feature modifications, AI agents MUST write and execute all existing project test suite types (`tests/test_api/` REST integration tests and `tests/test_web/` Web UI HTMX tests).
+
 

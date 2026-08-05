@@ -48,6 +48,59 @@
                     </div>
                 </div>
 
+                <!-- Custom Fields Group -->
+                <div class="p-4 bg-slate-950/50 rounded-xl border border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-semibold text-slate-400 flex items-center gap-1.5 uppercase tracking-wider">
+                            <i data-lucide="sliders" class="w-4 h-4 text-purple-400"></i>
+                            <span>Custom Fields</span>
+                        </label>
+                        <button type="button" 
+                                hx-get="/cards/{{ card.id }}/custom-fields/modal" 
+                                hx-target="#modal-container"
+                                hx-swap="innerHTML"
+                                class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-purple-300 text-xs font-medium rounded-lg border border-purple-500/20 transition-colors flex items-center gap-1">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Field
+                        </button>
+                    </div>
+
+                    {% if card.custom_fields %}
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                        {% for cf in card.custom_fields %}
+                        <div class="p-3 bg-slate-900 border border-slate-800 rounded-lg relative group">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-medium text-slate-300">{{ cf.name }}</span>
+                                <button type="button" 
+                                        hx-post="/cards/{{ card.id }}/custom-fields/detach/{{ cf.field_id }}" 
+                                        hx-target="#modal-container"
+                                        hx-swap="innerHTML"
+                                        class="text-slate-500 hover:text-red-400 text-xs opacity-0 group-hover:opacity-100 transition-opacity p-0.5" 
+                                        title="Remove Field">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+
+                            {% set cft = str(cf.field_type).lower() %}
+                            {% if 'select' in cft %}
+                            <select name="custom_field_{{ cf.field_id }}" class="w-full px-2.5 py-1 bg-slate-950 border border-slate-700 rounded-md text-xs text-slate-200 focus:outline-none focus:border-purple-500">
+                                <option value="">-- None --</option>
+                                {% for opt in cf.options %}
+                                <option value="{{ opt }}" {% if cf.value == opt %}selected{% endif %}>{{ opt }}</option>
+                                {% endfor %}
+                            </select>
+                            {% elif 'number' in cft %}
+                            <input type="number" step="any" name="custom_field_{{ cf.field_id }}" value="{{ cf.value or '' }}" placeholder="Enter number..." class="w-full px-2.5 py-1 bg-slate-950 border border-slate-700 rounded-md text-xs text-slate-200 focus:outline-none focus:border-purple-500">
+                            {% else %}
+                            <input type="text" name="custom_field_{{ cf.field_id }}" value="{{ cf.value or '' }}" placeholder="Enter text..." class="w-full px-2.5 py-1 bg-slate-950 border border-slate-700 rounded-md text-xs text-slate-200 focus:outline-none focus:border-purple-500">
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-xs text-slate-500 italic">No custom fields attached to this card. Click "+ Add Field" to attach or create custom fields.</p>
+                    {% endif %}
+                </div>
+
                 <!-- Detailed Description -->
                 <div>
                     <label class="block text-xs font-semibold text-slate-400 mb-1.5 flex items-center gap-1.5">

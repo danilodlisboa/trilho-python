@@ -5,6 +5,7 @@ from app.core.config import settings
 from app.models.board import Board
 from app.models.card import Card
 from app.models.column import Column
+from app.models.custom_field import CustomFieldDefinition
 from app.models.user import User
 
 async def init_db(db_name: str | None = None):
@@ -23,5 +24,6 @@ async def init_db(db_name: str | None = None):
             Board,
             Column,
             Card,
+            CustomFieldDefinition,
         ]
     )

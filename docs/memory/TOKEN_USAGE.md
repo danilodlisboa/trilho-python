@@ -12,6 +12,9 @@ Project token usage log categorized by task category and model.
 | 2026-08-05 01:39:00 UTC | `UI Control Enhancement` | `Gemini 3.6 Flash (High)` | 18,500 | 2,800 | 21,300 | $0.002228 | Updated card due date field to HTML5 datetime-local picker with time display formatting |
 | 2026-08-05 01:44:00 UTC | `Documentation & Memory` | `Gemini 3.6 Flash (High)` | 14,200 | 2,100 | 16,300 | $0.001695 | Updated AGENTS.md, USER_DIRECTIVES.md, PROJECT_STATE.md, and CHANGELOG_MEMORY.md |
 | 2026-08-05 02:03:00 UTC | `Token Counter Tooling` | `Gemini 3.6 Flash (High)` | 12,800 | 2,400 | 15,200 | $0.001680 | Implemented tools/token_counter.py and docs/memory/TOKEN_USAGE.md tracking memory log |
+| 2026-08-05 02:08:00 UTC | `Custom Field Feature` | `Gemini 3.6 Flash (High)` | 32,500 | 5,800 | 38,300 | $0.004178 | Built Custom Field Management System (models, REST API, HTMX modal, card modal integration, tests, docs) |
+| 2026-08-05 02:15:00 UTC | `Bug Fix & HTMX Testing` | `Gemini 3.6 Flash (High)` | 19,400 | 3,200 | 22,600 | $0.002415 | Fixed HTMX target error (#card-modal outerHTML), built Web UI HTMX test suite, and updated test directives |
+| 2026-08-05 02:28:00 UTC | `UI Control Enhancement` | `Gemini 3.6 Flash (High)` | 16,300 | 2,500 | 18,800 | $0.001973 | Added custom field badges rendering directly on Kanban board card items in columns_container.html |
 
 ---
 
@@ -21,11 +24,13 @@ Project token usage log categorized by task category and model.
 |---|---|---|---|---|---|
 | `Initialization & Architecture` | 1 | 45,000 | 8,500 | 53,500 | $0.005925 |
 | `UI & HTMX Interactivity` | 1 | 38,200 | 6,400 | 44,600 | $0.004785 |
+| `Custom Field Feature` | 1 | 32,500 | 5,800 | 38,300 | $0.004178 |
+| `UI Control Enhancement` | 2 | 34,800 | 5,300 | 40,100 | $0.004201 |
 | `Security & Auth Hardening` | 1 | 29,400 | 5,100 | 34,500 | $0.003735 |
-| `UI Control Enhancement` | 1 | 18,500 | 2,800 | 21,300 | $0.002228 |
+| `Bug Fix & HTMX Testing` | 1 | 19,400 | 3,200 | 22,600 | $0.002415 |
 | `Documentation & Memory` | 1 | 14,200 | 2,100 | 16,300 | $0.001695 |
 | `Token Counter Tooling` | 1 | 12,800 | 2,400 | 15,200 | $0.001680 |
-| **TOTAL** | **6** | **158,100** | **27,300** | **185,400** | **$0.020048** |
+| **TOTAL** | **9** | **226,300** | **38,800** | **265,100** | **$0.028614** |
 
 ---
 
@@ -33,4 +38,7 @@ Project token usage log categorized by task category and model.
 
 | Model | Sessions | Prompt Tokens | Completion Tokens | Total Tokens | Total Est. Cost (USD) |
 |---|---|---|---|---|---|
-| `Gemini 3.6 Flash (High)` | 6 | 158,100 | 27,300 | 185,400 | $0.020048 |
+| `Gemini 3.6 Flash (High)` | 9 | 226,300 | 38,800 | 265,100 | $0.028614 |
+
+
+

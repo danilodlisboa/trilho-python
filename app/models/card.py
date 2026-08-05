@@ -6,6 +6,7 @@ from beanie import Document, Link
 from pydantic import BaseModel, Field
 from app.models.board import Board
 from app.models.column import Column
+from app.models.custom_field import CustomFieldValue
 from app.models.user import User
 
 class PriorityEnum(str, Enum):
@@ -27,6 +28,7 @@ class Card(Document):
     due_date: Optional[datetime] = None
     assignee_id: Optional[Link[User]] = None
     checklist: List[ChecklistItem] = Field(default_factory=list)
+    custom_fields: List[CustomFieldValue] = Field(default_factory=list)
     order: int = 0
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 

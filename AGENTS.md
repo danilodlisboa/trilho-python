@@ -28,4 +28,6 @@ This file serves as the primary context configuration for AI coding agents worki
 2. **Main Branch Memory Rule:** Context files (`AGENTS.md`, `docs/memory/*`) should ONLY be updated/incremented when committing or merging on the `main` branch.
 3. **Startup Context Loading:** Read all project memory context (`AGENTS.md`, `docs/memory/*`) at agent or chat session startup, holding it in session context.
 4. **Mandatory Documentation & Memory Maintenance:** Automatically update `README.md`, `docs/` (`01_ARCHITECTURE.md`, `02_DATABASE.md`, etc.), and memory files (`docs/memory/CHANGELOG_MEMORY.md`, `docs/memory/PROJECT_STATE.md`, `docs/memory/USER_DIRECTIVES.md`) after ANY significant code, model, UI, or schema change—without waiting for explicit user prompts.
+5. **Mandatory Comprehensive Testing Coverage:** Always implement all existing project test types (`tests/test_api/` REST integration tests and `tests/test_web/` Web UI HTMX tests) whenever introducing new features or making critical modifications to existing features.
+
 

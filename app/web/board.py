@@ -9,6 +9,7 @@ from app.api.v1.deps import get_current_user_web
 from app.models.board import Board
 from app.models.card import Card, ChecklistItem, PriorityEnum
 from app.models.column import Column
+from app.models.custom_field import CustomFieldDefinition, CustomFieldType, CustomFieldValue
 from app.models.user import User
 
 router = APIRouter(tags=["Web Board"])
@@ -540,12 +541,144 @@ async def update_card_web(
             else:
                 card.assignee_id = None
 
+    # Parse and save custom fields values submitted in card form
+    form_data = await request.form()
+    for cf in card.custom_fields:
+        form_key = f"custom_field_{cf.field_id}"
+        if form_key in form_data:
+            val = str(form_data[form_key]).strip()
+            cf.value = val if val else None
+
     await card.save()
     board_id = get_link_id(card.board_id)
 
     if request.headers.get("HX-Request"):
         return Response(headers={"HX-Redirect": f"/board/{board_id}"})
     return RedirectResponse(url=f"/board/{board_id}", status_code=status.HTTP_303_SEE_OTHER)
+
+
+# Custom Fields Web Routes
+@router.get("/cards/{card_id}/custom-fields/modal", response_class=HTMLResponse)
+async def get_custom_fields_modal_web(
+    request: Request,
+    card_id: str,
+    current_user: User = Depends(get_current_user_web)
+):
+    try:
+        card = await Card.get(PydanticObjectId(card_id))
+    except Exception:
+        raise HTTPException(status_code=404, detail="Card not found")
+
+    all_fields = await CustomFieldDefinition.find_all().to_list()
+    user_fields = [f for f in all_fields if f.user_id and get_link_id(f.user_id) == str(current_user.id)]
+
+    attached_field_ids = [cf.field_id for cf in card.custom_fields]
+
+    return templates.TemplateResponse(
+        request=request,
+        name="partials/custom_field_modal.html",
+        context={
+            "card_id": card_id,
+            "user_fields": user_fields,
+            "attached_field_ids": attached_field_ids,
+            "str": str
+        }
+    )
+
+
+@router.post("/cards/{card_id}/custom-fields/create", response_class=HTMLResponse)
+async def create_and_attach_custom_field_web(
+    request: Request,
+    card_id: str,
+    current_user: User = Depends(get_current_user_web)
+):
+    try:
+        card = await Card.get(PydanticObjectId(card_id))
+    except Exception:
+        raise HTTPException(status_code=404, detail="Card not found")
+
+    form_data = await request.form()
+    name = str(form_data.get("name", "")).strip()
+    field_type = str(form_data.get("field_type", "text")).strip()
+    raw_options = form_data.getlist("options")
+    options = [str(opt).strip() for opt in raw_options if str(opt).strip()] if field_type == "select" else []
+
+    if not name:
+        raise HTTPException(status_code=400, detail="Field name is required")
+
+    field_def = CustomFieldDefinition(
+        user_id=current_user,
+        name=name,
+        field_type=CustomFieldType(field_type),
+        options=options
+    )
+    await field_def.create()
+
+    # Attach to card if not already attached
+    if not any(cf.field_id == str(field_def.id) for cf in card.custom_fields):
+        new_val = CustomFieldValue(
+            field_id=str(field_def.id),
+            name=field_def.name,
+            field_type=field_def.field_type,
+            value=None,
+            options=field_def.options
+        )
+        card.custom_fields.append(new_val)
+        await card.save()
+
+    return await card_modal_web(request, card_id, current_user)
+
+
+@router.post("/cards/{card_id}/custom-fields/attach/{field_id}", response_class=HTMLResponse)
+async def attach_custom_field_web(
+    request: Request,
+    card_id: str,
+    field_id: str,
+    current_user: User = Depends(get_current_user_web)
+):
+    try:
+        card = await Card.get(PydanticObjectId(card_id))
+    except Exception:
+        raise HTTPException(status_code=404, detail="Card not found")
+
+    try:
+        field_def = await CustomFieldDefinition.get(PydanticObjectId(field_id))
+    except Exception:
+        raise HTTPException(status_code=404, detail="Custom field not found")
+
+    if not field_def or get_link_id(field_def.user_id) != str(current_user.id):
+        raise HTTPException(status_code=403, detail="Forbidden")
+
+    if not any(cf.field_id == str(field_def.id) for cf in card.custom_fields):
+        new_val = CustomFieldValue(
+            field_id=str(field_def.id),
+            name=field_def.name,
+            field_type=field_def.field_type,
+            value=None,
+            options=field_def.options
+        )
+        card.custom_fields.append(new_val)
+        await card.save()
+
+    return await card_modal_web(request, card_id, current_user)
+
+
+@router.post("/cards/{card_id}/custom-fields/detach/{field_id}", response_class=HTMLResponse)
+async def detach_custom_field_web(
+    request: Request,
+    card_id: str,
+    field_id: str,
+    current_user: User = Depends(get_current_user_web)
+):
+    try:
+        card = await Card.get(PydanticObjectId(card_id))
+    except Exception:
+        raise HTTPException(status_code=404, detail="Card not found")
+
+    card.custom_fields = [cf for cf in card.custom_fields if cf.field_id != field_id]
+    await card.save()
+
+    return await card_modal_web(request, card_id, current_user)
 
 @router.delete("/cards/{card_id}")
 async def delete_card_web(card_id: str, current_user: User = Depends(get_current_user_web)):

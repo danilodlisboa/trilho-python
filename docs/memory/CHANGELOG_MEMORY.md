@@ -12,6 +12,16 @@ Chronological record of major technical milestones, architectural updates, and c
 - **Token Usage Counter & Ledger**:
   - Created [`tools/token_counter.py`](tools/token_counter.py) Python utility to count tokens across codebase files and record session usage broken down by task category and AI model.
   - Created [`docs/memory/TOKEN_USAGE.md`](docs/memory/TOKEN_USAGE.md) project memory log tracking cumulative prompt tokens, completion tokens, and estimated cost in USD.
+- **Custom Field Management System**:
+  - Created [`app/models/custom_field.py`](app/models/custom_field.py) defining `CustomFieldDefinition` (`user_id`, `name`, `field_type`, `options`) Beanie document and embedded `CustomFieldValue` model.
+  - Added `custom_fields` embedded list to [`app/models/card.py`](app/models/card.py).
+  - Created decoupled REST API routes in [`app/api/v1/custom_fields.py`](app/api/v1/custom_fields.py) (`/api/v1/custom-fields`).
+  - Added HTMX modal partial [`app/templates/partials/custom_field_modal.html`](app/templates/partials/custom_field_modal.html) with dynamic option text inputs for `select` type.
+  - Fixed HTMX target error by setting `hx-target="#card-modal"` and `hx-swap="outerHTML"` on forms and attach/detach buttons in [`app/templates/partials/custom_field_modal.html`](app/templates/partials/custom_field_modal.html) and [`app/templates/partials/card_modal.html`](app/templates/partials/card_modal.html).
+  - Implemented REST integration tests in [`tests/test_api/test_custom_fields.py`](tests/test_api/test_custom_fields.py) and Web UI HTMX lifecycle tests in [`tests/test_web/test_custom_fields_web.py`](tests/test_web/test_custom_fields_web.py).
+  - Added custom fields badges rendering on board card items in [`app/templates/partials/columns_container.html`](app/templates/partials/columns_container.html), displaying attached custom field names and values directly on Kanban board cards.
+- **Mandatory Comprehensive Testing Directive**:
+  - Updated [`AGENTS.md`](AGENTS.md) and [`docs/memory/USER_DIRECTIVES.md`](docs/memory/USER_DIRECTIVES.md) to mandate that AI agents must write and verify all project test suite types (`test_api` and `test_web`) for any new feature or critical feature modification.
 
 ## [1.1.0] - 2026-08-03
 ### Added & Improved

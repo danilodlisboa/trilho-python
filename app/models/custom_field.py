@@ -1,0 +1,31 @@
+from datetime import datetime, timezone
+from enum import Enum
+from typing import List, Optional
+from beanie import Document, Link, PydanticObjectId
+from pydantic import BaseModel, Field
+from app.models.user import User
+
+
+class CustomFieldType(str, Enum):
+    TEXT = "text"
+    NUMBER = "number"
+    SELECT = "select"
+
+
+class CustomFieldDefinition(Document):
+    user_id: Link[User]
+    name: str
+    field_type: CustomFieldType
+    options: List[str] = Field(default_factory=list)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+    class Settings:
+        name = "custom_field_definitions"
+
+
+class CustomFieldValue(BaseModel):
+    field_id: str
+    name: str
+    field_type: CustomFieldType
+    value: Optional[str] = None
+    options: List[str] = Field(default_factory=list)

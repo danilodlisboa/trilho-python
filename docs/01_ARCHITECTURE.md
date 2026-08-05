@@ -30,10 +30,16 @@
 ```
 
 ### 1. Decoupled REST API (`/api/v1/...`)
-Exposes standard RESTful JSON endpoints for authentication (`/auth`), boards (`/boards`), board invitations (`/boards/{id}/invitations`), columns (`/columns`), column drag-and-drop moves (`/columns/{id}/move`), cards (`/cards`), card drag-and-drop moves (`/cards/{id}/move`), and sub-task checklists (`/cards/{id}/checklist`). Endpoints generate interactive Swagger documentation at `/docs` in non-production environments.
+Exposes standard RESTful JSON endpoints for authentication (`/auth`), boards (`/boards`), board invitations (`/boards/{id}/invitations`), columns (`/columns`), column drag-and-drop moves (`/columns/{id}/move`), cards (`/cards`), card drag-and-drop moves (`/cards/{id}/move`), sub-task checklists (`/cards/{id}/checklist`), and custom field definitions (`/custom-fields`). Endpoints generate interactive Swagger documentation at `/docs` in non-production environments.
 
 ### 2. Python Web UI (FastAPI + Jinja2 + HTMX)
-Renders modern HTML views using Jinja2 templates. Uses **HTMX** for dynamic content swaps (real-time card filtering, inline column title editing, modal fetching, sub-task toggling, member removal) without requiring full page reloads or complex Node.js build pipelines.
+Renders modern HTML views using Jinja2 templates. Uses **HTMX** for dynamic content swaps (real-time card filtering, inline column title editing, modal fetching, sub-task toggling, member removal, custom field creation/attachment/detachment) without requiring full page reloads or complex Node.js build pipelines.
+
+### 3. Custom Field Management System
+- **User-Scoped Custom Field Library:** Custom fields are defined at the `User` level (`user_id`), enabling any user to attach their custom fields (`text`, `number`, `select`) across any board they belong to or own.
+- **Dynamic Select Items:** When defining a `select` custom field, dynamic text inputs allow adding custom choice options (`options`).
+- **Card Attachment & Modal Integration:** Cards display attached custom fields with type-appropriate controls (`<input type="text">`, `<input type="number">`, or `<select>`), saving values directly into `card.custom_fields`.
+
 
 ### 3. Board Invitation & Membership System
 - **Owner Invitation Flow:** Board owner enters invitee email in the Board Settings Modal. The invitee is added with a `'pending'` status and displays email only.
