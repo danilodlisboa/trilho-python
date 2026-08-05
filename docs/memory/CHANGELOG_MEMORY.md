@@ -4,6 +4,21 @@ Chronological record of major technical milestones, architectural updates, and c
 
 ## [1.2.0] - 2026-08-05
 ### Added & Improved
+- **Account Email Verification Feature**:
+  - Added `is_verified: bool = False` to [`User`](app/models/user.py) model and Pydantic schemas in [`app/schemas/auth.py`](app/schemas/auth.py).
+  - Implemented `create_email_verification_token` and `decode_email_verification_token` using 24-hour signed JWT tokens in [`app/core/security.py`](app/core/security.py).
+  - Added `send_verification_email` in [`app/core/email.py`](app/core/email.py) for account activation links via Resend API / SMTP / console log.
+  - Implemented `/verify-email` and `/resend-verification` Web routes in [`app/web/auth.py`](app/web/auth.py) and REST API endpoints (`/api/v1/auth/verify-email`, `/api/v1/auth/resend-verification`) in [`app/api/v1/auth.py`](app/api/v1/auth.py).
+  - Updated login handlers to block authentication for unverified accounts (`403 Forbidden`).
+  - Created [`app/templates/auth/resend_verification.html`](app/templates/auth/resend_verification.html), updated [`app/templates/auth/login.html`](app/templates/auth/login.html) and [`app/templates/auth/register.html`](app/templates/auth/register.html), and updated [`tools/seed.py`](tools/seed.py) to mark demo users `is_verified=True`.
+  - Added integration test suite [`tests/test_api/test_email_verification.py`](tests/test_api/test_email_verification.py).
+- **PyJWT Password Recovery via Email Feature**:
+  - Implemented `create_password_reset_token` and `decode_password_reset_token` using 15-minute JWT tokens in [`app/core/security.py`](app/core/security.py).
+  - Added async email dispatch module [`app/core/email.py`](app/core/email.py) supporting Resend REST API, SMTP, and local development console log fallbacks.
+  - Added Web routes (`/forgot-password`, `/reset-password`) in [`app/web/auth.py`](app/web/auth.py) and REST API endpoints (`/api/v1/auth/forgot-password`, `/api/v1/auth/reset-password`) in [`app/api/v1/auth.py`](app/api/v1/auth.py).
+  - Created templates [`app/templates/auth/forgot_password.html`](app/templates/auth/forgot_password.html) and [`app/templates/auth/reset_password.html`](app/templates/auth/reset_password.html), and added a "Forgot password?" link to [`app/templates/auth/login.html`](app/templates/auth/login.html).
+  - Added comprehensive unit and integration test suite [`tests/test_api/test_password_recovery.py`](tests/test_api/test_password_recovery.py).
+  - Updated [`.env.example`](.env.example) and [`docs/03_AUTHENTICATION.md`](docs/03_AUTHENTICATION.md) with Resend API / SMTP configuration guidance and `onboarding@resend.dev` testing domain documentation.
 - **Default Custom Fields Management & Auto-Attachment Feature**:
   - Added `is_default: bool = False` and `default_value: Optional[str] = None` to [`CustomFieldDefinition`](app/models/custom_field.py) and Pydantic schemas in [`app/schemas/custom_field.py`](app/schemas/custom_field.py).
   - Implemented automatic default fields attachment on card creation in REST API ([`app/api/v1/cards.py`](app/api/v1/cards.py)) and Web UI ([`app/web/board.py`](app/web/board.py)).

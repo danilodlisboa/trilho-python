@@ -59,7 +59,11 @@ All presentation styling and client-side JavaScript logic are strictly separated
 - **Owner Invitation Flow:** Board owner enters invitee email in the Board Settings Modal. The invitee is added with a `'pending'` status and displays email only.
 - **Pending Invitations Sidebar:** Invited users see a dedicated "Pending Invitations" section in their sidebar listing boards with quick "Accept" and "Decline" actions.
 - **Confirmation:** Upon accepting, the user is added to `board.member_ids`, and the board appears in their regular "Your Boards" list with full avatar & name display.
-- **Card Assignee Restriction:** Card assignees (`assignee_id`) are validated in both REST API and Web UI to ensure only accepted board members can be assigned tasks.
+### 5. Password Recovery & Account Email Verification System
+- **Email Verification Flow:** Newly registered users (`is_verified: False`) receive a 24-hour signed JWT activation link (`type: "email_verification"`, `sub: email`). Unverified accounts are blocked from authenticating (`403 Forbidden`) until activated via `/verify-email`. Includes a resend verification link workflow (`/resend-verification`).
+- **PyJWT Password Reset Tokens:** Short-lived (15-minute) signed JWT tokens (`type: "password_reset"`, `sub: email`) generated via `create_password_reset_token` and validated by `decode_password_reset_token`.
+- **Decoupled API & Web Controllers:** REST API endpoints (`/api/v1/auth/...`) and HTMX Web views (`/forgot-password`, `/reset-password`, `/verify-email`, `/resend-verification`).
+- **Asynchronous Email Delivery & Development Fallback:** Reset and verification emails dispatched asynchronously via `BackgroundTasks` using Resend REST API or SMTP (`app/core/email.py`), with an automatic console output fallback in unconfigured dev/test environments.
 
 ### 4. Drag-and-Drop & Canvas Interactivity
 - **Card & Column Ordering (Sortable.js):** 

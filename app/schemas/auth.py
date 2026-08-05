@@ -19,3 +19,17 @@ class UserOut(BaseModel):
     name: str
     email: str
     avatar_url: Optional[str] = None
+    is_verified: bool = False
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    password: str
+
+class VerifyEmailRequest(BaseModel):
+    token: str
+
+class ResendVerificationRequest(BaseModel):
+    email: EmailStr

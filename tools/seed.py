@@ -29,7 +29,8 @@ async def run_seed(db_name: str | None = None):
         name="Admin Test User",
         email="admin@trilho.com",
         password_hash=hash_password("password123"),
-        avatar_url="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin"
+        avatar_url="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin",
+        is_verified=True
     )
     await admin_user.insert()
 
@@ -37,7 +38,8 @@ async def run_seed(db_name: str | None = None):
         name="Danilo Dev",
         email="danilo@trilho.com",
         password_hash=hash_password("password123"),
-        avatar_url="https://api.dicebear.com/7.x/avataaars/svg?seed=Danilo"
+        avatar_url="https://api.dicebear.com/7.x/avataaars/svg?seed=Danilo",
+        is_verified=True
     )
     await dev_user.insert()
 
@@ -45,7 +47,8 @@ async def run_seed(db_name: str | None = None):
         name="Sarah Designer",
         email="sarah@trilho.com",
         password_hash=hash_password("password123"),
-        avatar_url="https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah"
+        avatar_url="https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah",
+        is_verified=True
     )
     await design_user.insert()
 

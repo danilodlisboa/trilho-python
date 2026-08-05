@@ -10,6 +10,7 @@
 - `email`: `Indexed(str, unique=True)`
 - `password_hash`: `str`
 - `avatar_url`: `Optional[str]`
+- `is_verified`: `bool` (Whether account email has been verified via 24-hour activation link)
 - `created_at`: `datetime`
 
 ### 2. `Board` Collection (`boards`)
