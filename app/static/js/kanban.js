@@ -1,6 +1,7 @@
 /**
  * Trilho Kanban Interactive Board Module
- * Manages Sortable.js drag-and-drop reordering (columns & cards) and drag-to-scroll canvas panning.
+ * Manages Sortable.js drag-and-drop reordering (columns & cards), drag-to-scroll canvas panning,
+ * and per-board scroll position preservation across HTMX swaps and page updates.
  */
 
 // Initialize Sortable.js Drag & Drop on Kanban Columns and Cards
@@ -80,97 +81,187 @@ function initSortable() {
     });
 }
 
-// Drag-to-Scroll Canvas Panning (Click & Drag outside cards/headers/inputs to scroll canvas)
-function initDragToScroll() {
+/**
+ * Drag-to-Scroll Canvas Panning
+ * Global document event delegation ensures panning works across HTMX swaps and board navigation.
+ */
+let isCanvasDragging = false;
+let canvasStartX = 0, canvasStartY = 0;
+let canvasScrollLeft = 0, canvasScrollTop = 0;
+let activeCanvasContainer = null;
+let activeColumnList = null;
+let initialColScrollTop = 0;
+let hasCanvasDragged = false;
+
+document.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+
     const wrapper = document.getElementById('columns-container-wrapper');
-    if (!wrapper) return;
+    if (!wrapper || !wrapper.contains(e.target)) return;
 
-    let isDown = false;
-    let startX, startY;
-    let scrollLeft, scrollTop;
-    let activeContainer = null;
-    let activeColumnList = null;
-    let initialColScrollTop = 0;
-    let hasDragged = false;
+    // Ignore interactive elements, cards, column headers, inputs, buttons, links, forms, modals
+    if (e.target.closest('button, input, select, textarea, a, .card-item, .column-header, form, label, #modal-container')) {
+        return;
+    }
 
-    wrapper.addEventListener('mousedown', (e) => {
-        if (e.button !== 0) return;
+    const container = document.getElementById('columns-container');
+    if (!container) return;
 
-        // Ignore interactive elements, cards, column headers, inputs, buttons, links, forms, modals
-        if (e.target.closest('button, input, select, textarea, a, .card-item, .column-header, form, label, #modal-container')) {
-            return;
-        }
+    isCanvasDragging = true;
+    hasCanvasDragged = false;
+    activeCanvasContainer = container;
+    canvasStartX = e.clientX;
+    canvasStartY = e.clientY;
+    canvasScrollLeft = container.scrollLeft;
+    canvasScrollTop = container.scrollTop;
 
-        const container = document.getElementById('columns-container');
-        if (!container) return;
-
-        isDown = true;
-        hasDragged = false;
-        activeContainer = container;
-        startX = e.clientX;
-        startY = e.clientY;
-        scrollLeft = container.scrollLeft;
-        scrollTop = container.scrollTop;
-
-        const colList = e.target.closest('.cards-list');
-        if (colList) {
-            activeColumnList = colList;
-            initialColScrollTop = colList.scrollTop;
-        } else {
-            activeColumnList = null;
-        }
-
-        container.style.scrollSnapType = 'none';
-        container.style.cursor = 'grabbing';
-        document.body.style.userSelect = 'none';
-    });
-
-    document.addEventListener('mousemove', (e) => {
-        if (!isDown || !activeContainer) return;
-
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
-
-        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
-            hasDragged = true;
-        }
-
-        activeContainer.scrollLeft = scrollLeft - dx;
-
-        if (activeColumnList) {
-            activeColumnList.scrollTop = initialColScrollTop - dy;
-        } else {
-            activeContainer.scrollTop = scrollTop - dy;
-        }
-    });
-
-    const endDrag = () => {
-        if (!isDown) return;
-        isDown = false;
-        if (activeContainer) {
-            activeContainer.style.scrollSnapType = '';
-            activeContainer.style.cursor = '';
-        }
-        document.body.style.userSelect = '';
-        activeContainer = null;
+    const colList = e.target.closest('.cards-list');
+    if (colList) {
+        activeColumnList = colList;
+        initialColScrollTop = colList.scrollTop;
+    } else {
         activeColumnList = null;
-    };
+    }
 
-    document.addEventListener('mouseup', endDrag);
-
-    wrapper.addEventListener('click', (e) => {
-        if (hasDragged) {
-            e.stopPropagation();
-            e.preventDefault();
-            hasDragged = false;
-        }
-    }, true);
-}
-
-// Bind initialization handlers
-document.addEventListener("DOMContentLoaded", () => {
-    initSortable();
-    initDragToScroll();
+    container.style.scrollSnapType = 'none';
+    container.style.cursor = 'grabbing';
+    document.body.style.userSelect = 'none';
 });
 
-document.addEventListener("htmx:afterSwap", initSortable);
+document.addEventListener('mousemove', (e) => {
+    if (!isCanvasDragging || !activeCanvasContainer) return;
+
+    const dx = e.clientX - canvasStartX;
+    const dy = e.clientY - canvasStartY;
+
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+        hasCanvasDragged = true;
+    }
+
+    activeCanvasContainer.scrollLeft = canvasScrollLeft - dx;
+
+    if (activeColumnList) {
+        activeColumnList.scrollTop = initialColScrollTop - dy;
+    } else {
+        activeCanvasContainer.scrollTop = canvasScrollTop - dy;
+    }
+});
+
+const endCanvasDrag = () => {
+    if (!isCanvasDragging) return;
+    isCanvasDragging = false;
+    if (activeCanvasContainer) {
+        activeCanvasContainer.style.scrollSnapType = '';
+        activeCanvasContainer.style.cursor = '';
+    }
+    document.body.style.userSelect = '';
+    activeCanvasContainer = null;
+    activeColumnList = null;
+};
+
+document.addEventListener('mouseup', endCanvasDrag);
+
+document.addEventListener('click', (e) => {
+    if (hasCanvasDragged) {
+        e.stopPropagation();
+        e.preventDefault();
+        hasCanvasDragged = false;
+    }
+}, true);
+
+
+/**
+ * Per-Board Scroll Preservation & Reset Manager
+ */
+function getCurrentBoardId() {
+    const container = document.getElementById('columns-container');
+    if (container && container.getAttribute('data-board-id')) {
+        return container.getAttribute('data-board-id');
+    }
+    const match = window.location.pathname.match(/\/board\/([a-f0-9]+)/i);
+    return match ? match[1] : null;
+}
+
+function saveBoardScroll() {
+    const boardId = getCurrentBoardId();
+    const container = document.getElementById('columns-container');
+    if (!boardId || !container) return;
+
+    const scrollData = {
+        left: container.scrollLeft,
+        top: container.scrollTop,
+        columns: {}
+    };
+
+    document.querySelectorAll('.cards-list').forEach(list => {
+        const colItem = list.closest('.column-item');
+        if (colItem) {
+            const colId = colItem.getAttribute('data-column-id');
+            if (colId) {
+                scrollData.columns[colId] = list.scrollTop;
+            }
+        }
+    });
+
+    sessionStorage.setItem(`trilho_board_scroll_${boardId}`, JSON.stringify(scrollData));
+}
+
+function restoreBoardScroll() {
+    const boardId = getCurrentBoardId();
+    const container = document.getElementById('columns-container');
+    if (!boardId || !container) return;
+
+    // Detect if user switched to a DIFFERENT board
+    const lastBoard = sessionStorage.getItem('trilho_last_active_board_id');
+    if (lastBoard && lastBoard !== boardId) {
+        // Switched to a new board! Always open at top-left (0, 0)
+        container.scrollLeft = 0;
+        container.scrollTop = 0;
+        sessionStorage.setItem('trilho_last_active_board_id', boardId);
+        return;
+    }
+    sessionStorage.setItem('trilho_last_active_board_id', boardId);
+
+    // Same board updates: restore saved scroll positions
+    const savedRaw = sessionStorage.getItem(`trilho_board_scroll_${boardId}`);
+    if (!savedRaw) return;
+
+    try {
+        const scrollData = JSON.parse(savedRaw);
+        if (typeof scrollData.left === 'number') container.scrollLeft = scrollData.left;
+        if (typeof scrollData.top === 'number') container.scrollTop = scrollData.top;
+
+        if (scrollData.columns) {
+            document.querySelectorAll('.cards-list').forEach(list => {
+                const colItem = list.closest('.column-item');
+                if (colItem) {
+                    const colId = colItem.getAttribute('data-column-id');
+                    if (colId && typeof scrollData.columns[colId] === 'number') {
+                        list.scrollTop = scrollData.columns[colId];
+                    }
+                }
+            });
+        }
+    } catch (e) {
+        console.error("Error restoring board scroll:", e);
+    }
+}
+
+// Attach event listeners for scroll preservation & restoration
+window.addEventListener('beforeunload', saveBoardScroll);
+document.addEventListener('submit', saveBoardScroll);
+document.addEventListener('htmx:beforeRequest', saveBoardScroll);
+document.addEventListener('htmx:beforeSwap', saveBoardScroll);
+
+document.addEventListener("DOMContentLoaded", () => {
+    initSortable();
+    restoreBoardScroll();
+});
+
+document.addEventListener("htmx:afterSwap", () => {
+    initSortable();
+    restoreBoardScroll();
+    requestAnimationFrame(restoreBoardScroll);
+});
+
+document.addEventListener("htmx:afterSettle", restoreBoardScroll);

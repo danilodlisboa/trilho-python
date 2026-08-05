@@ -1,4 +1,4 @@
-<div id="columns-container" class="flex gap-6 items-start overflow-x-auto pb-6 pt-2 snap-x flex-1 cursor-grab select-none">
+<div id="columns-container" data-board-id="{{ active_board.id }}" class="flex gap-6 items-start overflow-x-auto pb-6 pt-2 snap-x flex-1 cursor-grab select-none">
     {% for col_data in columns_data %}
     {% set col = col_data.column %}
     {% set cards = col_data.cards %}

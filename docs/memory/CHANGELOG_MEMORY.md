@@ -4,6 +4,10 @@ Chronological record of major technical milestones, architectural updates, and c
 
 ## [1.2.0] - 2026-08-05
 ### Added & Improved
+- **Per-Board Scroll Preservation & Canvas Panning Fixes**:
+  - Implemented per-board scroll state tracking using `sessionStorage` key `trilho_board_scroll_${boardId}` in [`app/static/js/kanban.js`](app/static/js/kanban.js).
+  - Added `data-board-id` attribute to `#columns-container` in [`app/templates/partials/columns_container.html`](app/templates/partials/columns_container.html) to accurately detect board switching and force top-left (`0, 0`) scroll alignment on newly opened boards.
+  - Refactored `initDragToScroll` canvas panning in [`app/static/js/kanban.js`](app/static/js/kanban.js) to use document-level event delegation (`document.addEventListener('mousedown')`), ensuring drag-to-scroll canvas panning works continuously across HTMX swaps and board navigation.
 - **Frontend HTML, CSS, and JS Architecture Refactoring**:
   - Extracted inline CSS styles from templates into [`app/static/css/styles.css`](app/static/css/styles.css) (sidebar contracted state, custom scrollbars, transitions, animations).
   - Modularized JavaScript into standalone ES6 static modules in [`app/static/js/`](app/static/js/): [`app.js`](app/static/js/app.js) (icons, toasts, HTMX events), [`sidebar.js`](app/static/js/sidebar.js) (sidebar collapse & drawer), [`column.js`](app/static/js/column.js) (inline column edit), [`custom_fields.js`](app/static/js/custom_fields.js) (modal options), and [`kanban.js`](app/static/js/kanban.js) (Sortable.js drag-and-drop & canvas drag-to-scroll panning).
