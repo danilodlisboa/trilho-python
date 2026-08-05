@@ -45,7 +45,14 @@ async def test_web_board_add_edit_delete(async_client: AsyncClient):
     # Extract active board ID from URL or page
     board_id_match = str(create_res.url).split("/board/")[-1]
 
-    # 2. Edit Board Settings via Web Form
+    # 2. Edit Board Title via inline form POST
+    title_res = await client.post(f"/board/{board_id_match}/title", data={
+        "title": "Title Edit Board"
+    }, follow_redirects=True)
+    assert title_res.status_code == 200
+    assert "Title Edit Board" in title_res.text
+
+    # 3. Edit Board Settings via Web Form
     edit_res = await client.post(f"/board/{board_id_match}/settings", data={
         "title": "Renamed Web Board",
         "description": "Updated Web Description"
@@ -53,7 +60,7 @@ async def test_web_board_add_edit_delete(async_client: AsyncClient):
     assert edit_res.status_code == 200
     assert "Renamed Web Board" in edit_res.text
 
-    # 3. Delete Board via Web HTMX Action
+    # 4. Delete Board via Web HTMX Action
     delete_res = await client.delete(f"/board/{board_id_match}")
     assert delete_res.status_code == 200
     assert delete_res.headers.get("HX-Redirect") == "/dashboard"

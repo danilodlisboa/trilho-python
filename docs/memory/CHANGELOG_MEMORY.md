@@ -4,6 +4,9 @@ Chronological record of major technical milestones, architectural updates, and c
 
 ## [1.2.0] - 2026-08-05
 ### Added & Improved
+- **Header Board Title Inline Edit Redirect Fix**:
+  - Fixed `update_board_title_web` in [`app/web/board.py`](app/web/board.py) to return a `RedirectResponse(url=f"/board/{board_id}", status_code=status.HTTP_303_SEE_OTHER)` instead of returning a single HTML `<h1 ...>` element, preventing standard form submissions (`onchange="this.form.submit()"`) from navigating to a blank fragment page at `/board/{board_id}/title`.
+  - Added Web UI integration test coverage in [`tests/test_web/test_views.py`](tests/test_web/test_views.py).
 - **Account Email Verification Feature**:
   - Added `is_verified: bool = False` to [`User`](app/models/user.py) model and Pydantic schemas in [`app/schemas/auth.py`](app/schemas/auth.py).
   - Implemented `create_email_verification_token` and `decode_email_verification_token` using 24-hour signed JWT tokens in [`app/core/security.py`](app/core/security.py).

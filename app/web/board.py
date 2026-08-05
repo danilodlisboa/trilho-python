@@ -238,7 +238,7 @@ async def update_board_title_web(
 
     board.title = title
     await board.save()
-    return HTMLResponse(content=f'<h1 class="text-xl font-bold text-slate-100 cursor-pointer" hx-get="/board/{board_id}" hx-target="body">{board.title}</h1>')
+    return RedirectResponse(url=f"/board/{board_id}", status_code=status.HTTP_303_SEE_OTHER)
 
 # Update Board Settings (Board Owner Only)
 @router.post("/board/{board_id}/settings")
