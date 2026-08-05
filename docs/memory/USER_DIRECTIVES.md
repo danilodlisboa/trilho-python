@@ -10,3 +10,5 @@ Explicit user directives, architectural preferences, and instructions for **Tril
 5. **Pathing Constraints:** Never hardcode absolute filesystem paths in docs or memory files (except local `.env`). Refer to paths relatively (e.g. `'AGENTS.md'`).
 6. **Main Branch Memory Increments:** Update `AGENTS.md` and `docs/memory/*` only on the `main` branch.
 7. **Python 3.14 Compatibility:** Ensure all libraries (`pwdlib`, `PyJWT`, `Beanie`, `Pydantic v2`) run warning-free on Python 3.14.
+8. **Automatic Documentation & Memory Maintenance:** Every significant code change, UI control enhancement, model update, or architectural tweak MUST automatically be documented in project docs (`README.md`, `docs/*`) and memory logs (`docs/memory/CHANGELOG_MEMORY.md`, `docs/memory/PROJECT_STATE.md`, `docs/memory/USER_DIRECTIVES.md`).
+

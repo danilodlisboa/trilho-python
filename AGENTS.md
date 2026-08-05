@@ -26,4 +26,5 @@ This file serves as the primary context configuration for AI coding agents worki
 1. **Relative Pathing Only:** Never use hardcoded absolute file paths in documentation, code comments, or memory files (except local `.env`). Refer to files relatively (e.g., `'AGENTS.md'`, `'docs/memory/PROJECT_STATE.md'`).
 2. **Main Branch Memory Rule:** Context files (`AGENTS.md`, `docs/memory/*`) should ONLY be updated/incremented when committing or merging on the `main` branch.
 3. **Startup Context Loading:** Read all project memory context (`AGENTS.md`, `docs/memory/*`) at agent or chat session startup, holding it in session context.
-4. **Documentation Maintenance:** Automatically update `README.md` and `docs/` documentation files after any significant commit or architectural change.
+4. **Mandatory Documentation & Memory Maintenance:** Automatically update `README.md`, `docs/` (`01_ARCHITECTURE.md`, `02_DATABASE.md`, etc.), and memory files (`docs/memory/CHANGELOG_MEMORY.md`, `docs/memory/PROJECT_STATE.md`, `docs/memory/USER_DIRECTIVES.md`) after ANY significant code, model, UI, or schema change—without waiting for explicit user prompts.
+

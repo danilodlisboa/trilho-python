@@ -2,6 +2,14 @@
 
 Chronological record of major technical milestones, architectural updates, and context changes for **Trilho**.
 
+## [1.2.0] - 2026-08-05
+### Added & Improved
+- **Datetime Selection for Card Due Dates**:
+  - Updated card modal due date control in [`app/templates/partials/card_modal.html`](app/templates/partials/card_modal.html) from standard date picker (`<input type="date">`) to HTML5 datetime picker (`<input type="datetime-local">`) formatted as `%Y-%m-%dT%H:%M`, enabling full date and time selection for task deadlines.
+  - Updated card badge rendering in [`app/templates/partials/columns_container.html`](app/templates/partials/columns_container.html) to display time along with the date (`%b %d, %H:%M`).
+- **Automatic Documentation & Memory Maintenance Directive**:
+  - Updated [`AGENTS.md`](AGENTS.md) and [`docs/memory/USER_DIRECTIVES.md`](docs/memory/USER_DIRECTIVES.md) to mandate that AI agents automatically update project documentation (`README.md`, `docs/*`) and memory logs (`docs/memory/*`) on every significant code or architectural change.
+
 ## [1.1.0] - 2026-08-03
 ### Added & Improved
 - **Inline Column Title Editing**: Enabled instant inline column title editing directly within column headers (`enableColumnTitleEdit` & `cancelColumnTitleEdit` JS handlers) with `POST /columns/{column_id}/title` web route.
