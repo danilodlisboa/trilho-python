@@ -61,7 +61,7 @@
                     {% if card.due_date %}
                     <span class="flex items-center gap-1 text-slate-400">
                         <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
-                        <span>{{ card.due_date.strftime('%b %d') }}</span>
+                        <span>{{ card.due_date.strftime('%b %d, %H:%M') }}</span>
                     </span>
                     {% endif %}
                 </div>
