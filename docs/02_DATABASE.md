@@ -51,7 +51,7 @@
 
 ### 5. `CustomFieldDefinition` Collection (`custom_field_definitions`)
 - `_id`: `ObjectId`
-- `user_id`: `Link[User]` (Owner/creator of the custom field definition, usable across any board)
+- `board_id`: `Link[Board]` (Board to which the custom field definition belongs)
 - `name`: `str` (e.g. "Sprint", "Story Points", "Environment")
 - `field_type`: `Enum` (`"text"` | `"number"` | `"select"`)
 - `options`: `List[str]` (Defined choices if `field_type == "select"`)

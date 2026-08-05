@@ -120,11 +120,13 @@ async def update_card(card_id: str, card_in: CardUpdate, current_user: User = De
             except Exception:
                 candidate = None
             if candidate:
+                await card.fetch_all_links()
                 board = card.board_id
-                await board.fetch_all_links()
-                if not await is_valid_assignee(board, candidate):
-                    raise HTTPException(status_code=400, detail="Assignee must be an accepted board member")
-                card.assignee_id = candidate
+                if board:
+                    await board.fetch_all_links()
+                    if not await is_valid_assignee(board, candidate):
+                        raise HTTPException(status_code=400, detail="Assignee must be an accepted board member")
+                    card.assignee_id = candidate
             else:
                 card.assignee_id = None
     

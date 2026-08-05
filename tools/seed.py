@@ -1,17 +1,24 @@
 import asyncio
+import sys
 from datetime import datetime, timedelta, timezone
+from app.core.config import settings
 from app.core.database import init_db
 from app.core.security import hash_password
 from app.models.board import Board
 from app.models.card import Card, ChecklistItem, PriorityEnum
 from app.models.column import Column
+from app.models.custom_field import CustomFieldDefinition, CustomFieldType, CustomFieldValue
 from app.models.user import User
 
-async def run_seed():
+async def run_seed(db_name: str | None = None):
     """Populates MongoDB with initial test data."""
-    await init_db()
+    target_db = db_name or settings.DATABASE_NAME
+    await init_db(db_name=target_db)
+
+    print(f"Seeding Trilho MongoDB database '{target_db}'...")
 
     # Clear existing data
+    await CustomFieldDefinition.get_motor_collection().delete_many({})
     await Card.delete_all()
     await Column.delete_all()
     await Board.delete_all()
@@ -69,6 +76,22 @@ async def run_seed():
     )
     await board3.insert()
 
+    # 2.5 Create Demo Custom Fields for Board 1
+    cf_env = CustomFieldDefinition(
+        board_id=board1,
+        name="Environment",
+        field_type=CustomFieldType.SELECT,
+        options=["Dev", "Staging", "Prod"]
+    )
+    await cf_env.insert()
+
+    cf_points = CustomFieldDefinition(
+        board_id=board1,
+        name="Story Points",
+        field_type=CustomFieldType.NUMBER
+    )
+    await cf_points.insert()
+
     # 3. Create Columns & Cards for Board 1
     col_names = ["To Do", "In Progress", "In Review", "Done"]
     board1_cols = []
@@ -90,6 +113,21 @@ async def run_seed():
             ChecklistItem(text="Configure PyJWT bearer scheme", completed=True),
             ChecklistItem(text="Setup HTTP-only cookie fallback", completed=True),
             ChecklistItem(text="Write unit tests for auth middleware", completed=False)
+        ],
+        custom_fields=[
+            CustomFieldValue(
+                field_id=str(cf_env.id),
+                name="Environment",
+                field_type=CustomFieldType.SELECT,
+                value="Staging",
+                options=["Dev", "Staging", "Prod"]
+            ),
+            CustomFieldValue(
+                field_id=str(cf_points.id),
+                name="Story Points",
+                field_type=CustomFieldType.NUMBER,
+                value="5"
+            )
         ],
         order=0
     )
@@ -173,15 +211,17 @@ async def run_seed():
                 )
                 await sample_card.insert()
 
-    return {
+    summary = {
         "status": "success",
-        "message": "Database seeded successfully",
+        "message": f"Database '{target_db}' seeded successfully",
+        "database": target_db,
         "test_user": "admin@trilho.com",
         "password": "password123",
         "boards_created": 3
     }
+    print(f"Seeding complete for '{target_db}'! Created {summary['boards_created']} boards.")
+    return summary
 
 if __name__ == "__main__":
-    print("Seeding Trilho MongoDB database...")
-    asyncio.run(run_seed())
-    print("Database seeding completed successfully!")
+    db = sys.argv[1] if len(sys.argv) > 1 else None
+    asyncio.run(run_seed(db_name=db))

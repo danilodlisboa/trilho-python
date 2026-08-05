@@ -2,6 +2,7 @@ from typing import List
 from beanie import PydanticObjectId
 from fastapi import APIRouter, Depends, HTTPException, status
 from app.api.v1.auth import get_current_user
+from app.models.board import Board
 from app.models.card import Card
 from app.models.custom_field import CustomFieldDefinition, CustomFieldValue
 from app.models.user import User
@@ -18,20 +19,42 @@ def get_link_id(link_obj) -> str:
     return str(link_obj)
 
 
+async def check_board_access(board_id: str, user: User) -> Board:
+    try:
+        board = await Board.get(PydanticObjectId(board_id))
+    except Exception:
+        board = None
+    if not board:
+        raise HTTPException(status_code=404, detail="Board not found")
+
+    await board.fetch_all_links()
+    is_owner = board.owner_id and str(board.owner_id.id) == str(user.id)
+    is_member = any(str(m.id) == str(user.id) for m in board.member_ids if m)
+    if not is_owner and not is_member:
+        raise HTTPException(status_code=403, detail="Forbidden: Access denied to this board")
+    return board
+
+
 @router.get("", response_model=List[CustomFieldResponse])
-async def list_custom_fields(current_user: User = Depends(get_current_user)):
-    """List all custom field definitions owned by current user."""
+async def list_custom_fields(
+    board_id: str,
+    current_user: User = Depends(get_current_user)
+):
+    """List all custom field definitions belonging to a specific board."""
+    board = await check_board_access(board_id, current_user)
+
     all_fields = await CustomFieldDefinition.find_all().to_list()
-    user_fields = [f for f in all_fields if f.user_id and get_link_id(f.user_id) == str(current_user.id)]
+    board_fields = [f for f in all_fields if f.board_id and get_link_id(f.board_id) == str(board.id)]
     return [
         CustomFieldResponse(
             id=str(f.id),
+            board_id=str(board.id),
             name=f.name,
             field_type=f.field_type,
             options=f.options,
             created_at=f.created_at
         )
-        for f in user_fields
+        for f in board_fields
     ]
 
 
@@ -40,9 +63,11 @@ async def create_custom_field(
     field_in: CustomFieldCreate,
     current_user: User = Depends(get_current_user)
 ):
-    """Create a new custom field definition for current user."""
+    """Create a new custom field definition for a board."""
+    board = await check_board_access(field_in.board_id, current_user)
+
     field_def = CustomFieldDefinition(
-        user_id=current_user,
+        board_id=board,
         name=field_in.name,
         field_type=field_in.field_type,
         options=[opt.strip() for opt in field_in.options if opt.strip()] if field_in.field_type == "select" else []
@@ -50,6 +75,7 @@ async def create_custom_field(
     await field_def.create()
     return CustomFieldResponse(
         id=str(field_def.id),
+        board_id=str(board.id),
         name=field_def.name,
         field_type=field_def.field_type,
         options=field_def.options,
@@ -68,14 +94,23 @@ async def attach_custom_field_to_card(
         card = await Card.get(PydanticObjectId(card_id))
     except Exception:
         raise HTTPException(status_code=404, detail="Card not found")
+    if not card:
+        raise HTTPException(status_code=404, detail="Card not found")
+
+    await card.fetch_all_links()
+    board = await check_board_access(str(card.board_id.id), current_user)
 
     try:
         field_def = await CustomFieldDefinition.get(PydanticObjectId(field_id))
     except Exception:
         raise HTTPException(status_code=404, detail="Custom field not found")
 
-    if not field_def or get_link_id(field_def.user_id) != str(current_user.id):
-        raise HTTPException(status_code=403, detail="Forbidden: Custom field does not belong to current user")
+    if not field_def:
+        raise HTTPException(status_code=404, detail="Custom field not found")
+
+    await field_def.fetch_all_links()
+    if get_link_id(field_def.board_id) != str(board.id):
+        raise HTTPException(status_code=400, detail="Custom field definition does not belong to this board")
 
     # Check if already attached
     if any(cf.field_id == str(field_def.id) for cf in card.custom_fields):
@@ -123,6 +158,11 @@ async def detach_custom_field_from_card(
         card = await Card.get(PydanticObjectId(card_id))
     except Exception:
         raise HTTPException(status_code=404, detail="Card not found")
+    if not card:
+        raise HTTPException(status_code=404, detail="Card not found")
+
+    await card.fetch_all_links()
+    await check_board_access(str(card.board_id.id), current_user)
 
     card.custom_fields = [cf for cf in card.custom_fields if cf.field_id != field_id]
     await card.save()

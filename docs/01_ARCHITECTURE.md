@@ -46,8 +46,9 @@ All presentation styling and client-side JavaScript logic are strictly separated
   - [`kanban.js`](file:///c:/Users/Danilo/code/trilho_python/app/static/js/kanban.js): Encapsulates **Sortable.js** horizontal column and vertical card drag-and-drop reordering with async `PATCH` REST API persistence, as well as drag-to-scroll canvas panning (`initDragToScroll`).
 - **Clean HTML Templates (`app/templates/`):** All Jinja2 templates (`base.html`, `board/index.html`, `partials/custom_field_modal.html`) are 100% free of inline `<style>` and `<script>` tags, referencing external static assets cleanly.
 
-### 3. Custom Field Management System
-- **User-Scoped Custom Field Library:** Custom fields are defined at the `User` level (`user_id`), enabling any user to attach their custom fields (`text`, `number`, `select`) across any board they belong to or own.
+### 4. Custom Field Management System
+- **Board-Scoped Custom Field Library:** Custom fields are defined at the `Board` level (`board_id: Link[Board]`), restricting custom field definitions (`text`, `number`, `select`) strictly to the board they are created on.
+- **Cross-Board Security Isolation:** Listing, creating, attaching, or detaching custom fields is restricted to accepted board members (`403 Forbidden` if unauthorized). Attaching a custom field definition from Board A to a card in Board B is rejected (`400 Bad Request`).
 - **Dynamic Select Items:** When defining a `select` custom field, dynamic text inputs allow adding custom choice options (`options`).
 - **Card Attachment & Modal Integration:** Cards display attached custom fields with type-appropriate controls (`<input type="text">`, `<input type="number">`, or `<select>`), saving values directly into `card.custom_fields`.
 

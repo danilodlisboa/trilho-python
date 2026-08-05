@@ -4,6 +4,18 @@ Chronological record of major technical milestones, architectural updates, and c
 
 ## [1.2.0] - 2026-08-05
 ### Added & Improved
+- **Card Assignee Board Link Resolution Fix**:
+  - Fixed `AttributeError: 'Link' object has no attribute 'fetch_all_links'` in [`app/web/board.py`](app/web/board.py) (`update_card_web`) and [`app/api/v1/cards.py`](app/api/v1/cards.py) (`update_card`) by invoking `await card.fetch_all_links()` prior to dereferencing `card.board_id`.
+- **Database Utility Scripts Enhancements & Target Database Parameterization**:
+  - Updated [`tools/clean.py`](tools/clean.py) and [`tools/seed.py`](tools/seed.py) to accept an optional `db_name` parameter (and CLI positional argument, e.g. `python -m tools.seed trilho_test`), enabling wiping and seeding specific databases (`trilho_test` or `trilho_prod`).
+  - Fixed model imports in [`tools/seed.py`](tools/seed.py) (`Board`, `Card`, `Column`, `CustomFieldDefinition`, `User`).
+  - Added `CustomFieldDefinition` collection purging and seeded demo board-scoped custom fields (`Environment`, `Story Points`) bound to `board1`.
+- **Board-Scoped Custom Field Architecture & Cross-Board Security Isolation**:
+  - Refactored [`CustomFieldDefinition`](app/models/custom_field.py) to bind custom field definitions to a specific board (`board_id: Link[Board]`) instead of user level (`user_id`).
+  - Updated Pydantic schemas in [`app/schemas/custom_field.py`](app/schemas/custom_field.py) (`CustomFieldCreate` & `CustomFieldResponse`) to include `board_id: str`.
+  - Enforced strict board membership validation (`403 Forbidden` if not owner or member) across REST API endpoints ([`app/api/v1/custom_fields.py`](app/api/v1/custom_fields.py)) and Web UI controllers ([`app/web/board.py`](app/web/board.py)).
+  - Enforced cross-board isolation check preventing attachment of custom fields from one board to cards on another board (`400 Bad Request`).
+  - Updated API integration tests ([`tests/test_api/test_custom_fields.py`](tests/test_api/test_custom_fields.py)) and Web UI HTMX tests ([`tests/test_web/test_custom_fields_web.py`](tests/test_web/test_custom_fields_web.py)), adding security test `test_cross_board_custom_field_isolation`.
 - **Per-Board Scroll Preservation & Canvas Panning Fixes**:
   - Implemented per-board scroll state tracking using `sessionStorage` key `trilho_board_scroll_${boardId}` in [`app/static/js/kanban.js`](app/static/js/kanban.js).
   - Added `data-board-id` attribute to `#columns-container` in [`app/templates/partials/columns_container.html`](app/templates/partials/columns_container.html) to accurately detect board switching and force top-left (`0, 0`) scroll alignment on newly opened boards.

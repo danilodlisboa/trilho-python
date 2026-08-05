@@ -3,7 +3,7 @@ from enum import Enum
 from typing import List, Optional
 from beanie import Document, Link, PydanticObjectId
 from pydantic import BaseModel, Field
-from app.models.user import User
+from app.models.board import Board
 
 
 class CustomFieldType(str, Enum):
@@ -13,7 +13,7 @@ class CustomFieldType(str, Enum):
 
 
 class CustomFieldDefinition(Document):
-    user_id: Link[User]
+    board_id: Link[Board]
     name: str
     field_type: CustomFieldType
     options: List[str] = Field(default_factory=list)

@@ -530,14 +530,16 @@ async def update_card_web(
             except Exception:
                 candidate = None
             if candidate:
+                await card.fetch_all_links()
                 board = card.board_id
-                await board.fetch_all_links()
-                is_owner = board.owner_id and str(board.owner_id.id) == str(candidate.id)
-                is_member = any(str(m.id) == str(candidate.id) for m in board.member_ids if m)
-                if is_owner or is_member:
-                    card.assignee_id = candidate
-                else:
-                    raise HTTPException(status_code=400, detail="Assignee must be an accepted board member")
+                if board:
+                    await board.fetch_all_links()
+                    is_owner = board.owner_id and str(board.owner_id.id) == str(candidate.id)
+                    is_member = any(str(m.id) == str(candidate.id) for m in board.member_ids if m)
+                    if is_owner or is_member:
+                        card.assignee_id = candidate
+                    else:
+                        raise HTTPException(status_code=400, detail="Assignee must be an accepted board member")
             else:
                 card.assignee_id = None
 
@@ -569,8 +571,17 @@ async def get_custom_fields_modal_web(
     except Exception:
         raise HTTPException(status_code=404, detail="Card not found")
 
+    await card.fetch_all_links()
+    board = card.board_id
+    await board.fetch_all_links()
+
+    is_owner = board.owner_id and str(board.owner_id.id) == str(current_user.id)
+    is_member = any(str(m.id) == str(current_user.id) for m in board.member_ids if m)
+    if not is_owner and not is_member:
+        raise HTTPException(status_code=403, detail="Access denied. You are not a member of this board")
+
     all_fields = await CustomFieldDefinition.find_all().to_list()
-    user_fields = [f for f in all_fields if f.user_id and get_link_id(f.user_id) == str(current_user.id)]
+    board_fields = [f for f in all_fields if f.board_id and get_link_id(f.board_id) == str(board.id)]
 
     attached_field_ids = [cf.field_id for cf in card.custom_fields]
 
@@ -579,7 +590,7 @@ async def get_custom_fields_modal_web(
         name="partials/custom_field_modal.html",
         context={
             "card_id": card_id,
-            "user_fields": user_fields,
+            "user_fields": board_fields,
             "attached_field_ids": attached_field_ids,
             "str": str
         }
@@ -597,6 +608,15 @@ async def create_and_attach_custom_field_web(
     except Exception:
         raise HTTPException(status_code=404, detail="Card not found")
 
+    await card.fetch_all_links()
+    board = card.board_id
+    await board.fetch_all_links()
+
+    is_owner = board.owner_id and str(board.owner_id.id) == str(current_user.id)
+    is_member = any(str(m.id) == str(current_user.id) for m in board.member_ids if m)
+    if not is_owner and not is_member:
+        raise HTTPException(status_code=403, detail="Access denied. You are not a member of this board")
+
     form_data = await request.form()
     name = str(form_data.get("name", "")).strip()
     field_type = str(form_data.get("field_type", "text")).strip()
@@ -607,7 +627,7 @@ async def create_and_attach_custom_field_web(
         raise HTTPException(status_code=400, detail="Field name is required")
 
     field_def = CustomFieldDefinition(
-        user_id=current_user,
+        board_id=board,
         name=name,
         field_type=CustomFieldType(field_type),
         options=options
@@ -641,13 +661,26 @@ async def attach_custom_field_web(
     except Exception:
         raise HTTPException(status_code=404, detail="Card not found")
 
+    await card.fetch_all_links()
+    board = card.board_id
+    await board.fetch_all_links()
+
+    is_owner = board.owner_id and str(board.owner_id.id) == str(current_user.id)
+    is_member = any(str(m.id) == str(current_user.id) for m in board.member_ids if m)
+    if not is_owner and not is_member:
+        raise HTTPException(status_code=403, detail="Access denied. You are not a member of this board")
+
     try:
         field_def = await CustomFieldDefinition.get(PydanticObjectId(field_id))
     except Exception:
         raise HTTPException(status_code=404, detail="Custom field not found")
 
-    if not field_def or get_link_id(field_def.user_id) != str(current_user.id):
-        raise HTTPException(status_code=403, detail="Forbidden")
+    if not field_def:
+        raise HTTPException(status_code=404, detail="Custom field not found")
+
+    await field_def.fetch_all_links()
+    if get_link_id(field_def.board_id) != str(board.id):
+        raise HTTPException(status_code=400, detail="Custom field definition does not belong to this board")
 
     if not any(cf.field_id == str(field_def.id) for cf in card.custom_fields):
         new_val = CustomFieldValue(
@@ -674,6 +707,15 @@ async def detach_custom_field_web(
         card = await Card.get(PydanticObjectId(card_id))
     except Exception:
         raise HTTPException(status_code=404, detail="Card not found")
+
+    await card.fetch_all_links()
+    board = card.board_id
+    await board.fetch_all_links()
+
+    is_owner = board.owner_id and str(board.owner_id.id) == str(current_user.id)
+    is_member = any(str(m.id) == str(current_user.id) for m in board.member_ids if m)
+    if not is_owner and not is_member:
+        raise HTTPException(status_code=403, detail="Access denied. You are not a member of this board")
 
     card.custom_fields = [cf for cf in card.custom_fields if cf.field_id != field_id]
     await card.save()

@@ -40,28 +40,32 @@ async def setup_custom_field_environment(async_client: AsyncClient, email: str =
 
 @pytest.mark.asyncio
 async def test_create_and_list_custom_fields(async_client: AsyncClient):
-    headers, _, _, _ = await setup_custom_field_environment(async_client, "cf_list@trilho.com")
+    headers, board_id, _, _ = await setup_custom_field_environment(async_client, "cf_list@trilho.com")
 
     # Create text custom field
     res_text = await async_client.post("/api/v1/custom-fields", json={
+        "board_id": board_id,
         "name": "Sprint",
         "field_type": "text"
     }, headers=headers)
     assert res_text.status_code == 201
     assert res_text.json()["name"] == "Sprint"
     assert res_text.json()["field_type"] == "text"
+    assert res_text.json()["board_id"] == board_id
 
     # Create select custom field with options
     res_select = await async_client.post("/api/v1/custom-fields", json={
+        "board_id": board_id,
         "name": "Environment",
         "field_type": "select",
         "options": ["Dev", "Staging", "Prod"]
     }, headers=headers)
     assert res_select.status_code == 201
     assert res_select.json()["options"] == ["Dev", "Staging", "Prod"]
+    assert res_select.json()["board_id"] == board_id
 
-    # List custom fields
-    res_list = await async_client.get("/api/v1/custom-fields", headers=headers)
+    # List custom fields for board_id
+    res_list = await async_client.get(f"/api/v1/custom-fields?board_id={board_id}", headers=headers)
     assert res_list.status_code == 200
     fields = res_list.json()
     assert len(fields) == 2
@@ -72,10 +76,11 @@ async def test_create_and_list_custom_fields(async_client: AsyncClient):
 
 @pytest.mark.asyncio
 async def test_attach_and_detach_custom_field_to_card(async_client: AsyncClient):
-    headers, _, _, card_id = await setup_custom_field_environment(async_client, "cf_attach@trilho.com")
+    headers, board_id, _, card_id = await setup_custom_field_environment(async_client, "cf_attach@trilho.com")
 
     # Create custom field
     cf_res = await async_client.post("/api/v1/custom-fields", json={
+        "board_id": board_id,
         "name": "Story Points",
         "field_type": "number"
     }, headers=headers)
@@ -93,3 +98,28 @@ async def test_attach_and_detach_custom_field_to_card(async_client: AsyncClient)
     detach_res = await async_client.delete(f"/api/v1/custom-fields/cards/{card_id}/detach/{field_id}", headers=headers)
     assert detach_res.status_code == 200
     assert len(detach_res.json()) == 0
+
+
+@pytest.mark.asyncio
+async def test_cross_board_custom_field_isolation(async_client: AsyncClient):
+    """Verifies that custom fields from Board A cannot be read or attached to Board B."""
+    headers_a, board_a_id, _, card_a_id = await setup_custom_field_environment(async_client, "user_a@trilho.com")
+    headers_b, board_b_id, _, card_b_id = await setup_custom_field_environment(async_client, "user_b@trilho.com")
+
+    # User A creates custom field on Board A
+    cf_a_res = await async_client.post("/api/v1/custom-fields", json={
+        "board_id": board_a_id,
+        "name": "Secret Board A Field",
+        "field_type": "text"
+    }, headers=headers_a)
+    assert cf_a_res.status_code == 201
+    field_a_id = cf_a_res.json()["id"]
+
+    # User B attempts to list custom fields for Board A -> 403 Forbidden
+    list_b_res = await async_client.get(f"/api/v1/custom-fields?board_id={board_a_id}", headers=headers_b)
+    assert list_b_res.status_code == 403
+
+    # User B attempts to attach Board A's field to Card B in Board B -> 400 Bad Request
+    attach_b_res = await async_client.post(f"/api/v1/custom-fields/cards/{card_b_id}/attach/{field_a_id}", headers=headers_b)
+    assert attach_b_res.status_code == 400
+    assert "does not belong to this board" in attach_b_res.json()["detail"]
