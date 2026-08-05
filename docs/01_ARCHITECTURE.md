@@ -1,23 +1,28 @@
 # 01 - System Architecture & Design
 
-**Trilho** is designed as a decoupled Python application using **FastAPI** for both the backend REST API layer and the server-side Jinja2/HTMX presentation layer.
+**Trilho** is designed as a streamlined Python web application using **FastAPI** with a single unified controller layer ([`app/web/`](app/web/)), the **Service Layer Pattern** ([`app/services/`](app/services/)), and a server-side Jinja2/HTMX presentation layer.
 
 ## Architecture Layers
 
 ```
                                 +---------------------------+
-                                |  Web Browser / Mobile App |
+                                |        Web Browser        |
                                 +-------------+-------------+
                                               |
-                       +----------------------+----------------------+
-                       | HTTP Requests (JSON API or HTMX Swaps)    |
-                       v                                             v
-        +------------------------------+             +------------------------------+
-        | Decoupled REST API (/api/v1) |             | Web UI Controller (/board)   |
-        +--------------+---------------+             +--------------+---------------+
-                       |                                            |
-                       +----------------------+----------------------+
-                                              | Pydantic Schemas
+                        HTTP Requests (HTMX Swaps & JSON Drag-and-Drop)
+                                              |
+                                              v
+                               +------------------------------+
+                               | 🌐 Unified Web Controllers   |
+                               | (app/web/board.py, auth.py)  |
+                               +--------------+---------------+
+                                              |
+                                              v
+                               +------------------------------+
+                               | 🌟 Service Layer (app/services)|
+                               | (Pure Async Business Logic)  |
+                               +--------------+---------------+
+                                              |
                                               v
                                +------------------------------+
                                | Beanie ODM & Motor Driver    |
@@ -29,8 +34,8 @@
                                +------------------------------+
 ```
 
-### 1. Decoupled REST API (`/api/v1/...`)
-Exposes standard RESTful JSON endpoints for authentication (`/auth`), boards (`/boards`), board invitations (`/boards/{id}/invitations`), columns (`/columns`), column drag-and-drop moves (`/columns/{id}/move`), cards (`/cards`), card drag-and-drop moves (`/cards/{id}/move`), sub-task checklists (`/cards/{id}/checklist`), and custom field definitions (`/custom-fields`). Endpoints generate interactive Swagger documentation at `/docs` in non-production environments.
+### 1. Unified Web Controllers (`app/web/...`)
+Serves server-rendered Jinja2/HTMX HTML views (`/dashboard`, `/board/{id}`, `/login`, `/register`, `/verify-email`) as well as JSON endpoints for drag-and-drop interactivity (`POST /board/cards/{card_id}/move` and `POST /board/columns/{column_id}/move`). All business logic is strictly delegated to the Service Layer (`app/services/`).
 
 ### 2. Python Web UI (FastAPI + Jinja2 + HTMX)
 Renders modern HTML views using Jinja2 templates. Uses **HTMX** for dynamic content swaps (real-time card filtering, inline column title editing, modal fetching, sub-task toggling, member removal, custom field creation/attachment/detachment) without requiring full page reloads or complex Node.js build pipelines.
@@ -62,13 +67,13 @@ All presentation styling and client-side JavaScript logic are strictly separated
 ### 5. Password Recovery & Account Email Verification System
 - **Email Verification Flow:** Newly registered users (`is_verified: False`) receive a 24-hour signed JWT activation link (`type: "email_verification"`, `sub: email`). Unverified accounts are blocked from authenticating (`403 Forbidden`) until activated via `/verify-email`. Includes a resend verification link workflow (`/resend-verification`).
 - **PyJWT Password Reset Tokens:** Short-lived (15-minute) signed JWT tokens (`type: "password_reset"`, `sub: email`) generated via `create_password_reset_token` and validated by `decode_password_reset_token`.
-- **Decoupled API & Web Controllers:** REST API endpoints (`/api/v1/auth/...`) and HTMX Web views (`/forgot-password`, `/reset-password`, `/verify-email`, `/resend-verification`).
+- **Unified Web Controllers:** Web views and endpoints (`/forgot-password`, `/reset-password`, `/verify-email`, `/resend-verification`).
 - **Asynchronous Email Delivery & Development Fallback:** Reset and verification emails dispatched asynchronously via `BackgroundTasks` using Resend REST API or SMTP (`app/core/email.py`), with an automatic console output fallback in unconfigured dev/test environments.
 
 ### 4. Drag-and-Drop & Canvas Interactivity
 - **Card & Column Ordering (Sortable.js):** 
-  - **Card Drag-and-Drop:** Ordering within and across columns is handled client-side by **Sortable.js** for immediate optimistic UI updates, firing background async HTTP requests to `/api/v1/cards/{id}/move` to update the position index in MongoDB.
-  - **Column Drag-and-Drop:** Horizontal column reordering uses **Sortable.js** with handle on `.column-header`, sending background requests to `/api/v1/columns/{id}/move` (`ColumnMove` schema) to re-index column positions across the board. A global `window.isColumnDragging` flag prevents triggering inline title editing while reordering.
+  - **Card Drag-and-Drop:** Ordering within and across columns is handled client-side by **Sortable.js** for immediate optimistic UI updates, firing background async HTTP requests to `/board/cards/{id}/move` to update the position index in MongoDB.
+  - **Column Drag-and-Drop:** Horizontal column reordering uses **Sortable.js** with handle on `.column-header`, sending background requests to `/board/columns/{id}/move` to re-index column positions across the board. A global `window.isColumnDragging` flag prevents triggering inline title editing while reordering.
 - **Inline Column Title Editing:** Column headers support click-to-edit title forms (`enableColumnTitleEdit` & `cancelColumnTitleEdit`), submitting via `POST /columns/{id}/title`.
 - **Drag-to-Scroll Canvas Panning:** Clicking and dragging on empty canvas space pans horizontal and vertical board views (`scrollLeft` / `scrollTop`) with `cursor-grab` visual feedback.
 - **Flexible Vertical Column Layout:** Columns use `items-start`, `h-fit`, and `max-h-full` to scale vertically based on card count, with internal vertical scroll capping at viewport height.

@@ -2,7 +2,7 @@
 
 **Trilho** is a modern, high-performance, Trello-like Kanban project management application built entirely in **Python** using **FastAPI**, **Jinja2 Templates**, **HTMX**, **Tailwind CSS**, **Lucide icons**, and **Sortable.js** for drag-and-drop interactivity, backed exclusively by **MongoDB**.
 
-The project includes a **decoupled REST API** (`/api/v1/...`) with auto-generated OpenAPI/Swagger documentation (`/docs`) capable of serving mobile applications, web frontends, and external third-party integrations.
+The project features a **Unified Web Controller Architecture** (`app/web/`) backed by a pure async **Service Layer** (`app/services/`).
 
 ---
 
@@ -25,9 +25,9 @@ The project includes a **decoupled REST API** (`/api/v1/...`) with auto-generate
 - 🔐 **Authentication & Security Hardening:** User registration, login, JWT session generation, `secure` cookies (`secure=_is_production`), `CORSMiddleware`, strict `SECRET_KEY` validation on startup, and disabled Swagger docs in production.
 - 🗄️ **MongoDB Schemas:** Single database engine with collections for `users`, `boards`, `columns`, `cards`, and embedded `checklist` / `invitations` items configured with `certifi` TLS CA bundles for cloud Atlas clusters.
 - 💌 **User Invitations System:** Invite members by email, pending invitation tags (`'pending'`), sidebar pending invitations list with Accept / Decline flow, owner member management, and strict card assignee validation.
-- 🔌 **Decoupled REST API:** Standalone REST endpoints (`/api/v1/...`) with interactive Swagger docs at `http://127.0.0.1:8000/docs` (in development).
+- 🔌 **Unified Web Architecture:** Streamlined Web Controllers (`app/web/`) backed by a pure async Service Layer (`app/services/`).
 - 🎛️ **Main Kanban Board:** Dynamic column CRUD, inline column title editing, flexible vertical column heights (`h-fit max-h-full`), card counters, and quick card creation.
-- 🖱️ **Optimistic Drag-and-Drop:** Drag and drop cards vertically/cross-column or reorder columns horizontally using Sortable.js with automatic asynchronous position index persistence (`PATCH /api/v1/columns/{id}/move` & `/cards/{id}/move`).
+- 🖱️ **Optimistic Drag-and-Drop:** Drag and drop cards vertically/cross-column or reorder columns horizontally using Sortable.js with automatic asynchronous position index persistence (`POST /board/columns/{id}/move` & `/cards/{id}/move`).
 - 🖐️ **Drag-to-Scroll Canvas Panning:** Click and drag on empty canvas space to pan horizontal and vertical board views with `cursor-grab` visual feedback.
 - 🔍 **Real-Time Filters & Search:** Dynamic card filtering by title, description, priority (High/Medium/Low), and assignee.
 - 📝 **Card Detail Modal:** Inline title & description editing, priority selector, due date & time picker (`<input type="datetime-local">`), interactive checklist with live progress bar ("2/5 completed"), assignee selector (restricted to accepted members), and deletion modal.

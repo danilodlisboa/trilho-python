@@ -1,6 +1,6 @@
 # Project Specification: Trilho (Pure Python, FastAPI & MongoDB Stack)
 
-Create a Trello-like project management application named **"Trilho"** built in **Python** using **FastAPI**, **Jinja2 Templates**, **HTMX**, **Tailwind CSS**, **Lucide icons**, and **Sortable.js** for drag-and-drop interactivity, backed exclusively by **MongoDB**. The backend must function as a decoupled REST API (`/api/v1/...`) to serve web, mobile, or third-party apps.
+Create a Trello-like project management application named **"Trilho"** built in **Python** using **FastAPI**, **Jinja2 Templates**, **HTMX**, **Tailwind CSS**, **Lucide icons**, and **Sortable.js** for drag-and-drop interactivity, backed exclusively by **MongoDB**. The application uses a Unified Web Controller Architecture (`app/web/`) backed by a pure async Service Layer (`app/services/`).
 
 ---
 
@@ -12,7 +12,7 @@ Create a Trello-like project management application named **"Trilho"** built in 
 - **Authentication & Security:** JWT with **`PyJWT ^2.10.0`**, `OAuth2PasswordBearer`, and password hashing via **`pwdlib[bcrypt] ^0.2.0`** / `bcrypt ^4.2.0`
 - **Template Engine:** Jinja2 `^3.1.5`
 - **Interactivity & State:** HTMX `^2.0.4` (for dynamic page swaps, filters, and modal loading without page reloads)
-- **Drag & Drop:** Sortable.js `^1.15.6` (integrated via HTMX / REST API with immediate optimistic UI updates)
+- **Drag & Drop:** Sortable.js `^1.15.6` (integrated via HTMX with immediate optimistic UI updates)
 - **Styling & UI:** Tailwind CSS `^4.0.0` (Dark Mode default) + Lucide icons `lucide ^0.469.0`
 - **Testing Suite:**
   - `pytest ^8.3.4` (Test runner)
@@ -29,7 +29,7 @@ Create a Trello-like project management application named **"Trilho"** built in 
   - Registration with Name, Email, and Password (salted password hash with `pwdlib/bcrypt`).
   - User login generating JWT session.
 - **Route Protection:**
-  - FastAPI middleware / dependencies (`Depends(get_current_user)`) blocking unauthenticated access to `/board` and `/dashboard`.
+  - FastAPI middleware / dependencies (`Depends(get_current_user_web)`) blocking unauthenticated access to `/board` and `/dashboard`.
 - **User Header:**
   - Display photo/avatar, name, and email of the authenticated user.
   - **Sign Out** button.
@@ -44,14 +44,11 @@ Create a Trello-like project management application named **"Trilho"** built in 
 
 ---
 
-## 3. DECOUPLED REST API (FOR EXTERNAL & MOBILE APPS)
-- Decoupled RESTful API endpoints (`/api/v1/...`) providing JSON endpoints for external clients (Mobile, Web, CLI):
-  - `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `GET /api/v1/auth/me`
-  - `GET/POST /api/v1/boards`, `GET/PUT/DELETE /api/v1/boards/{id}`
-  - `POST /api/v1/columns`, `PUT/DELETE /api/v1/columns/{id}`
-  - `POST /api/v1/cards`, `PUT/DELETE /api/v1/cards/{id}`, `PATCH /api/v1/cards/{id}/move`
-  - `POST/PATCH/DELETE /api/v1/cards/{id}/checklist`
-  - `POST /api/v1/seed`
+## 3. UNIFIED WEB CONTROLLERS & SERVICE LAYER
+- Streamlined Web Controllers (`app/web/`) providing HTML presentation views and JSON drag-and-drop endpoints backed by `app/services/`:
+  - `/login`, `/register`, `/verify-email`, `/resend-verification`, `/forgot-password`, `/reset-password`
+  - `/dashboard`, `/board/{id}`, `/board/create`, `/board/{id}/settings`
+  - `POST /board/cards/{card_id}/move`, `POST /board/columns/{column_id}/move`
 
 ---
 
@@ -114,7 +111,7 @@ Create a Trello-like project management application named **"Trilho"** built in 
 - **Backend API & Unit Tests (`pytest` + `pytest-asyncio` + `httpx`):**
   - Isolated database testing using test DB (`trilho_test_db`) or `testcontainers[mongodb]`.
   - Authentication flow tests (Register, Login, JWT verification, Invalid credentials, Protected route access).
-  - REST API endpoint integration tests (`/api/v1/boards`, `/api/v1/columns`, `/api/v1/cards`, `/api/v1/cards/{id}/move`, checklist operations).
+  - Web Controller & integration tests (`/board/{id}`, `/board/cards/{id}/move`, `/board/columns/{id}/move`, checklist operations).
 - **Web Interface & HTMX Fragment Tests (`pytest` + `httpx`):**
   - Tests verifying HTMX partial HTML responses for card modal loading, checklist toggling, and real-time board search swaps.
 - **Frontend End-to-End (E2E) Browser Tests (`pytest-playwright`):**

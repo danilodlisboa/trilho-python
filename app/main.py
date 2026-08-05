@@ -2,11 +2,6 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from app.api.v1.auth import router as api_auth_router
-from app.api.v1.boards import router as api_boards_router
-from app.api.v1.cards import router as api_cards_router
-from app.api.v1.columns import router as api_columns_router
-from app.api.v1.custom_fields import router as api_custom_fields_router
 from app.core.config import settings
 from app.core.database import init_db
 from app.web.auth import router as web_auth_router
@@ -41,18 +36,6 @@ app.add_middleware(
 
 # Mount static files
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
-
-# Include Decoupled REST API Routers
-app.include_router(api_auth_router, prefix="/api/v1")
-app.include_router(api_boards_router, prefix="/api/v1")
-app.include_router(api_columns_router, prefix="/api/v1")
-app.include_router(api_cards_router, prefix="/api/v1")
-app.include_router(api_custom_fields_router, prefix="/api/v1")
-
-# Conditionally include seed router only in non-production environments
-if not is_production:
-    from app.api.v1.seed import router as api_seed_router
-    app.include_router(api_seed_router, prefix="/api/v1")
 
 # Include Web Interface Routers
 app.include_router(web_auth_router)

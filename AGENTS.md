@@ -7,7 +7,7 @@ This file serves as the primary context configuration for AI coding agents worki
 
 ## 🛠️ Stack & Standards
 - **Runtime:** Python `3.14` / `3.12+` managed with **`uv`** (`pyproject.toml` + `uv.lock`)
-- **Backend API:** FastAPI `^0.115.0` + Uvicorn `^0.34.0` (Decoupled REST API under `/api/v1/` + Swagger UI at `/docs`)
+- **Backend API:** FastAPI `^0.115.0` + Uvicorn `^0.34.0` (Unified Web Controllers + Service Layer Architecture)
 - **Database:** MongoDB `v7.0+` using Motor `^3.6.0` and Beanie ODM `^1.27.0`
 - **Auth:** JWT (`PyJWT ^2.10.0`) + OAuth2 Password Bearer + `pwdlib[bcrypt] ^0.2.0`
 - **Frontend Interactivity:** HTMX `^2.0.4` + Sortable.js `^1.15.6` + Tailwind CSS `^4.0.0`
@@ -28,6 +28,6 @@ This file serves as the primary context configuration for AI coding agents worki
 2. **Main Branch Memory Rule:** Context files (`AGENTS.md`, `docs/memory/*`) should ONLY be updated/incremented when committing or merging on the `main` branch.
 3. **Startup Context Loading:** Read all project memory context (`AGENTS.md`, `docs/memory/*`) at agent or chat session startup, holding it in session context.
 4. **Mandatory Documentation & Memory Maintenance:** Automatically update `README.md`, `docs/` (`01_ARCHITECTURE.md`, `02_DATABASE.md`, etc.), and memory files (`docs/memory/CHANGELOG_MEMORY.md`, `docs/memory/PROJECT_STATE.md`, `docs/memory/USER_DIRECTIVES.md`) after ANY significant code, model, UI, or schema change—without waiting for explicit user prompts.
-5. **Mandatory Comprehensive Testing Coverage:** Always implement all existing project test types (`tests/test_api/` REST integration tests and `tests/test_web/` Web UI HTMX tests) whenever introducing new features or making critical modifications to existing features.
+5. **Mandatory Comprehensive Testing Coverage:** Always implement existing project test suites (`tests/test_web/` Web UI & integration tests) whenever introducing new features or making critical modifications to existing features.
 
 

@@ -1,3 +1,4 @@
+from fastapi import HTTPException
 from typing import Optional
 from fastapi import APIRouter, BackgroundTasks, Form, Request, Response, status
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -19,6 +20,8 @@ router = APIRouter(tags=["Web Auth"])
 templates = Jinja2Templates(directory="app/templates")
 _is_production = settings.ENVIRONMENT.lower() == "production"
 
+from app.services import auth_service
+
 @router.get("/login", response_class=HTMLResponse)
 async def login_page(request: Request, error: Optional[str] = None, message: Optional[str] = None, unverified_email: Optional[str] = None):
     """Renders the login page."""
@@ -35,24 +38,17 @@ async def login_action(
     password: str = Form(...)
 ):
     """Processes login form submission and sets secure HTTP-only cookie."""
-    user = await User.find_one(User.email == email.strip().lower())
-    if not user or not verify_password(password, user.password_hash):
+    try:
+        user = await auth_service.authenticate_user(email=email, password=password)
+    except HTTPException as exc:
+        context = {"error": exc.detail}
+        if exc.status_code == status.HTTP_403_FORBIDDEN:
+            context["unverified_email"] = email.strip().lower()
         return templates.TemplateResponse(
             request=request,
             name="auth/login.html",
-            context={"error": "Invalid email or password"},
-            status_code=status.HTTP_401_UNAUTHORIZED
-        )
-    
-    if not user.is_verified:
-        return templates.TemplateResponse(
-            request=request,
-            name="auth/login.html",
-            context={
-                "error": "Your email address is not verified yet. Please check your inbox or click below to resend verification.",
-                "unverified_email": user.email
-            },
-            status_code=status.HTTP_403_FORBIDDEN
+            context=context,
+            status_code=exc.status_code
         )
 
     token = create_access_token(subject=str(user.id))
@@ -85,29 +81,22 @@ async def register_action(
     password: str = Form(...)
 ):
     """Processes user registration form submission and dispatches verification email."""
-    email_clean = email.strip().lower()
-    existing_user = await User.find_one(User.email == email_clean)
-    if existing_user:
+    try:
+        verify_url_builder = lambda token: str(request.url_for("verify_email_page")) + f"?token={token}"
+        await auth_service.register_user(
+            name=name,
+            email=email,
+            password=password,
+            background_tasks=background_tasks,
+            verify_url_builder=verify_url_builder
+        )
+    except HTTPException as exc:
         return templates.TemplateResponse(
             request=request,
             name="auth/register.html",
-            context={"error": "User with this email already exists"},
-            status_code=status.HTTP_400_BAD_REQUEST
+            context={"error": exc.detail},
+            status_code=exc.status_code
         )
-    
-    hashed = hash_password(password)
-    user = User(
-        name=name.strip(),
-        email=email_clean,
-        password_hash=hashed,
-        avatar_url=f"https://api.dicebear.com/7.x/avataaars/svg?seed={name.strip()}",
-        is_verified=False
-    )
-    await user.insert()
-
-    token = create_email_verification_token(email_clean)
-    verify_url = str(request.url_for("verify_email_page")) + f"?token={token}"
-    background_tasks.add_task(send_verification_email, email_clean, verify_url)
 
     return templates.TemplateResponse(
         request=request,

@@ -2,6 +2,20 @@
 
 Chronological record of major technical milestones, architectural updates, and context changes for **Trilho**.
 
+## [1.3.0] - 2026-08-05
+### Architectural Upgrade
+- **Service Layer Pattern Implementation (`app/services/`)**:
+  - Created [`app/services/board_service.py`](app/services/board_service.py) encapsulating board creation, settings updates, member invitations, acceptance/decline, and cascade board deletion (deleting cards, columns, and board-scoped custom field definitions).
+  - Created [`app/services/card_service.py`](app/services/card_service.py) encapsulating card creation, assignee membership validation, auto-attaching board default custom fields, position reordering, and updating details.
+  - Created [`app/services/custom_field_service.py`](app/services/custom_field_service.py) encapsulating custom field definition creation, default status toggling, and bulk default field updates.
+  - Created [`app/services/auth_service.py`](app/services/auth_service.py) encapsulating user registration, authentication, email verification, and password recovery.
+- **Unified Controller Architecture (`app/web/`)**:
+  - Moved drag-and-drop move endpoints (`POST /board/cards/{card_id}/move` and `POST /board/columns/{column_id}/move`) into [`app/web/board.py`](app/web/board.py).
+  - Updated [`app/static/js/kanban.js`](app/static/js/kanban.js) drag-and-drop fetch calls to target `/board/...` endpoints.
+  - Created [`app/web/deps.py`](app/web/deps.py) to decouple web authentication dependencies from `app/api/`.
+  - Removed all legacy `/api/v1` router imports and inclusions from [`app/main.py`](app/main.py).
+  - Deprecated legacy `app/api/` folder and updated web test suite in [`tests/test_web/test_views.py`](tests/test_web/test_views.py).
+
 ## [1.2.0] - 2026-08-05
 ### Added & Improved
 - **Account Email Verification Feature**:

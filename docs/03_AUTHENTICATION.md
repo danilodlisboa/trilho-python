@@ -17,15 +17,15 @@ Password hashes are salted and encrypted using **`pwdlib[bcrypt]`** (`PasswordHa
 Protected routes are guarded by FastAPI's dependency injection (`Depends(get_current_user)`). If an unauthenticated user attempts to access a protected API endpoint, a `401 Unauthorized` HTTP status is returned. If accessing web views (`/dashboard`, `/board/{id}`), the user is redirected to `/login`.
 
 ### Account Email Verification System
-- **Default Unverified State:** Newly registered accounts (`is_verified=False`) are blocked from authenticating (`403 Forbidden` on REST API and login page alert banner on Web UI).
+- **Default Unverified State:** Newly registered accounts (`is_verified=False`) are blocked from authenticating (`403 Forbidden` on login page alert banner).
 - **24-Hour Signed Verification Tokens:** `create_email_verification_token` generates a 24-hour signed JWT token (`type: "email_verification"`, `sub: <email>`).
-- **Activation Endpoints & Views:** Web UI activation via `GET /verify-email?token=...` and REST API activation via `POST /api/v1/auth/verify-email`.
-- **Resend Verification Flow:** Web UI `/resend-verification` and REST API `POST /api/v1/auth/resend-verification` allow requesting a new activation link.
+- **Activation Endpoints & Views:** Web UI activation via `GET /verify-email?token=...`.
+- **Resend Verification Flow:** Web UI `/resend-verification` allows requesting a new activation link.
 
 ### Password Recovery & Email System
 - **Signed Reset Tokens:** `create_password_reset_token` generates a 15-minute signed JWT token containing `type: "password_reset"` and `sub: <email>`.
-- **Decoupled API & Web Routes:** Programmatic password recovery via `POST /api/v1/auth/forgot-password` & `POST /api/v1/auth/reset-password`, and Web UI views via `/forgot-password` & `/reset-password`.
-- **Resend REST API & SMTP Support:** Sends emails via Resend REST API (`RESEND_API_KEY`) or standard SMTP (`smtp.resend.com` / `SMTP_SERVER`).
+- **Web UI Routes:** Password recovery views via `/forgot-password` & `/reset-password`.
+- **Resend REST API & SMTP Support:** Sends emails via Resend API (`RESEND_API_KEY`) or standard SMTP (`smtp.resend.com` / `SMTP_SERVER`).
 - **Sender Identity & Testing Domain:**
   - For testing without a custom domain, set `SMTP_FROM_EMAIL=onboarding@resend.dev` (delivers only to the email registered on your Resend account).
   - For production, add and verify your custom domain on [resend.com/domains](https://resend.com/domains) and set `SMTP_FROM_EMAIL=noreply@yourdomain.com`.
@@ -34,5 +34,4 @@ Protected routes are guarded by FastAPI's dependency injection (`Depends(get_cur
 ### Production Security Hardening
 - **CORS Middleware:** `CORSMiddleware` configured in [`app/main.py`](../app/main.py) to block unauthorized cross-origin requests in production.
 - **Documentation Hardening:** Swagger UI (`/docs`) and ReDoc (`/redoc`) are automatically disabled when `ENVIRONMENT=production`.
-- **Database Seed Endpoint Guard:** `/api/v1/seed` is conditionally excluded from application routes in production.
 - **Container Hardening:** Execution via non-root user (`appuser:10001`) with Docker `HEALTHCHECK` probing `/login`.

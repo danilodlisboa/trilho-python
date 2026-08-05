@@ -28,22 +28,27 @@ async def get_web_client_with_board_card(async_client: AsyncClient, email: str =
     }, follow_redirects=True)
     assert col_res.status_code == 200
 
-    # Get Card ID from board page
-    board_page = await async_client.get(f"/board/{board_id}")
-    # Create Card via REST API for exact ID
-    token_res = await async_client.post("/api/v1/auth/login", data={"username": email, "password": "password123"})
-    token = token_res.json()["access_token"]
-    api_headers = {"Authorization": f"Bearer {token}"}
+    # Get User & Column ID from board page
+    from app.models.column import Column
+    from app.models.user import User
+    from app.services import card_service
+    user_obj = await User.find_one(User.email == email)
+    user_obj.is_verified = True
+    await user_obj.save()
+    cols = await Column.find(Column.board_id.id == create_board_res.context["board"].id).to_list()
+    column_id = str(cols[0].id)
 
-    cols = await async_client.get(f"/api/v1/columns/?board_id={board_id}", headers=api_headers)
-    column_id = cols.json()[0]["id"]
-
-    card_res = await async_client.post("/api/v1/cards/", json={
-        "board_id": board_id,
-        "column_id": column_id,
-        "title": "Web Card for Custom Fields"
-    }, headers=api_headers)
-    card_id = card_res.json()["id"]
+    card_obj = await card_service.create_card(
+        board_id=board_id,
+        column_id=column_id,
+        title="Web Card for Custom Fields",
+        description=None,
+        priority="medium",
+        due_date=None,
+        assignee_id=None,
+        current_user=user_obj
+    )
+    card_id = str(card_obj.id)
 
     return async_client, board_id, card_id
 

@@ -75,31 +75,25 @@ async def test_web_card_main_and_internal_props(async_client: AsyncClient):
     }, follow_redirects=True)
     assert col_res.status_code == 200
 
-    # 2. Create Card via API for precise ID retrieval
-    api_card_res = await client.post("/api/v1/cards/", json={
-        "board_id": board_id,
-        "column_id": "000000000000000000000000",
-        "title": "E2E Card Web Props"
-    })
-    # Create card via API with valid board_id & default first column
-    search_res = await client.get(f"/board/{board_id}/search")
-    assert search_res.status_code == 200
+    # Create card via card_service
+    from app.models.user import User
+    from app.services import card_service
+    user_obj = await User.find_one(User.email == "web_card@trilho.com")
+    col_id = str(dash_res.text).split('data-column-id="')[1].split('"')[0]
+    card_obj = await card_service.create_card(
+        board_id=board_id,
+        column_id=col_id,
+        title="E2E Card Web Props",
+        description=None,
+        priority="medium",
+        due_date=None,
+        assignee_id=None,
+        current_user=user_obj
+    )
+    card_id = str(card_obj.id)
 
-    # Add card via API
-    # 3. Web Modal Render Test
-    # Test card modal HTML rendering
-    # Register card via REST API
-    reg_card = await client.post("/api/v1/cards/", json={
-        "board_id": board_id,
-        "column_id": str(dash_res.text).split('data-column-id="')[1].split('"')[0] if 'data-column-id="' in dash_res.text else board_id,
-        "title": "E2E Card Web Props",
-        "priority": "medium"
-    })
-    if reg_card.status_code == 201:
-        card_id = reg_card.json()["id"]
-
-        # Fetch Modal
-        modal_res = await client.get(f"/cards/{card_id}/modal")
+    # Fetch Modal
+    modal_res = await client.get(f"/cards/{card_id}/modal")
         assert modal_res.status_code == 200
         assert "Sub-task Checklist" in modal_res.text
 
@@ -123,3 +117,42 @@ async def test_web_card_main_and_internal_props(async_client: AsyncClient):
         del_card_res = await client.delete(f"/cards/{card_id}")
         assert del_card_res.status_code == 200
         assert del_card_res.headers.get("HX-Redirect") == f"/board/{board_id}"
+
+
+@pytest.mark.asyncio
+async def test_web_drag_and_drop_move(async_client: AsyncClient):
+    """Verifies drag-and-drop endpoints /board/cards/{id}/move and /board/columns/{id}/move."""
+    client = await get_authenticated_cookie_client(async_client, "web_dnd@trilho.com")
+
+    dash_res = await client.get("/dashboard", follow_redirects=True)
+    board_id = str(dash_res.url).split("/board/")[-1]
+    col_id = str(dash_res.text).split('data-column-id="')[1].split('"')[0]
+
+    from app.models.user import User
+    from app.services import card_service
+    user_obj = await User.find_one(User.email == "web_dnd@trilho.com")
+    card_obj = await card_service.create_card(
+        board_id=board_id,
+        column_id=col_id,
+        title="DnD Test Card",
+        description=None,
+        priority="low",
+        due_date=None,
+        assignee_id=None,
+        current_user=user_obj
+    )
+
+    # 1. Move card
+    card_move_res = await client.post(f"/board/cards/{card_obj.id}/move", json={
+        "target_column_id": col_id,
+        "new_order": 2
+    })
+    assert card_move_res.status_code == 200
+    assert card_move_res.json()["status"] == "ok"
+
+    # 2. Move column
+    col_move_res = await client.post(f"/board/columns/{col_id}/move", json={
+        "new_order": 1
+    })
+    assert col_move_res.status_code == 200
+    assert col_move_res.json()["status"] == "ok"

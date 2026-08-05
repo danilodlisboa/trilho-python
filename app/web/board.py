@@ -5,12 +5,13 @@ from beanie import PydanticObjectId
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, Response, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
-from app.api.v1.deps import get_current_user_web
+from app.web.deps import get_current_user_web
 from app.models.board import Board
 from app.models.card import Card, ChecklistItem, PriorityEnum
 from app.models.column import Column
 from app.models.custom_field import CustomFieldDefinition, CustomFieldType, CustomFieldValue
 from app.models.user import User
+from app.services import board_service, card_service, custom_field_service
 
 router = APIRouter(tags=["Web Board"])
 templates = Jinja2Templates(directory="app/templates")
@@ -361,23 +362,7 @@ async def remove_member_web(
 # Delete Board Web (Board Owner Only)
 @router.delete("/board/{board_id}")
 async def delete_board_web(board_id: str, current_user: User = Depends(get_current_user_web)):
-    try:
-        board = await Board.get(PydanticObjectId(board_id))
-    except Exception:
-        raise HTTPException(status_code=404, detail="Board not found")
-    
-    await board.fetch_all_links()
-    if str(board.owner_id.id) != str(current_user.id):
-        raise HTTPException(status_code=403, detail="Only board owner can delete this board")
-    
-    columns = await Column.find(Column.board_id.id == board.id).to_list()
-    for col in columns:
-        cards = await Card.find(Card.column_id.id == col.id).to_list()
-        for card in cards:
-            await card.delete()
-        await col.delete()
-
-    await board.delete()
+    await board_service.delete_board(board_id, current_user)
     return Response(headers={"HX-Redirect": "/dashboard"})
 
 # Column Actions
@@ -429,6 +414,65 @@ async def update_column_title_web(
     await col.save()
     board_id = get_link_id(col.board_id)
     return RedirectResponse(url=f"/board/{board_id}", status_code=status.HTTP_303_SEE_OTHER)
+
+
+# Drag-and-Drop Reordering Actions
+@router.post("/board/cards/{card_id}/move")
+@router.patch("/board/cards/{card_id}/move")
+async def move_card_web(
+    card_id: str,
+    request: Request,
+    target_column_id: Optional[str] = Form(None),
+    new_order: Optional[int] = Form(None),
+    current_user: User = Depends(get_current_user_web)
+):
+    if target_column_id is None or new_order is None:
+        try:
+            body = await request.json()
+            target_column_id = body.get("target_column_id")
+            new_order = body.get("new_order", 0)
+        except Exception:
+            pass
+
+    if not target_column_id:
+        raise HTTPException(status_code=400, detail="target_column_id is required")
+
+    card = await card_service.move_card(
+        card_id=card_id,
+        target_column_id=target_column_id,
+        position=new_order if new_order is not None else 0,
+        current_user=current_user
+    )
+    return {"status": "ok", "card_id": str(card.id), "column_id": str(card.column_id.id), "order": card.order}
+
+
+@router.post("/board/columns/{column_id}/move")
+@router.patch("/board/columns/{column_id}/move")
+async def move_column_web(
+    column_id: str,
+    request: Request,
+    new_order: Optional[int] = Form(None),
+    current_user: User = Depends(get_current_user_web)
+):
+    if new_order is None:
+        try:
+            body = await request.json()
+            new_order = body.get("new_order", 0)
+        except Exception:
+            pass
+
+    try:
+        col = await Column.get(PydanticObjectId(column_id))
+    except Exception:
+        raise HTTPException(status_code=404, detail="Column not found")
+
+    if not col:
+        raise HTTPException(status_code=404, detail="Column not found")
+
+    col.order = max(0, new_order if new_order is not None else 0)
+    await col.save()
+    return {"status": "ok", "column_id": str(col.id), "order": col.order}
+
 
 # Card Quick Create Action
 @router.post("/cards/create-quick")
