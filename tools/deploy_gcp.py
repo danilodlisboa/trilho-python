@@ -40,12 +40,14 @@ def main():
     if not project_id:
         print("GCP Project ID is required.")
         sys.exit(1)
+    env_vars["GCP_PROJECT_ID"] = project_id
 
     env_region = env_vars.get("GCP_REGION")
     region = input(f"Enter GCP Region [default: {env_region}]: ").strip() or env_region
     if not region:
         print("GCP Region is required.")
         sys.exit(1)
+    env_vars["GCP_REGION"] = region
 
     print("\n🚀 Starting GCP Cloud Run Deployment for Trilho...")
 
