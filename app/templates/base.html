@@ -33,6 +33,8 @@
 
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom Static CSS -->
+    <link rel="stylesheet" href="/static/css/styles.css">
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col">
     <!-- Save Status Indicator Toast -->
@@ -43,37 +45,12 @@
 
     {% block content %}{% endblock %}
 
-    <script>
-        // Initialize Lucide Icons
-        lucide.createIcons();
-
-        // Toast Status Feedback Helper
-        function showSaveStatus(message) {
-            const toast = document.getElementById('save-status-toast');
-            const text = document.getElementById('save-status-text');
-            if (toast && text) {
-                text.textContent = message || 'Saved to DB';
-                toast.classList.remove('opacity-0');
-                toast.classList.add('opacity-100');
-                setTimeout(() => {
-                    toast.classList.remove('opacity-100');
-                    toast.classList.add('opacity-0');
-                }, 2000);
-            }
-        }
-
-        // Trigger icon re-rendering after HTMX swaps
-        document.addEventListener("htmx:afterSwap", function() {
-            lucide.createIcons();
-        });
-
-        // Global HTMX response redirect handling
-        document.addEventListener("htmx:beforeOnLoad", function(evt) {
-            if (evt.detail.xhr.status === 200) {
-                showSaveStatus("Saved to DB");
-            }
-        });
-    </script>
+    <!-- Static Application JS Modules -->
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/sidebar.js"></script>
+    <script src="/static/js/column.js"></script>
+    <script src="/static/js/custom_fields.js"></script>
+    <script src="/static/js/kanban.js"></script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

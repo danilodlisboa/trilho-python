@@ -4,6 +4,10 @@ Chronological record of major technical milestones, architectural updates, and c
 
 ## [1.2.0] - 2026-08-05
 ### Added & Improved
+- **Frontend HTML, CSS, and JS Architecture Refactoring**:
+  - Extracted inline CSS styles from templates into [`app/static/css/styles.css`](app/static/css/styles.css) (sidebar contracted state, custom scrollbars, transitions, animations).
+  - Modularized JavaScript into standalone ES6 static modules in [`app/static/js/`](app/static/js/): [`app.js`](app/static/js/app.js) (icons, toasts, HTMX events), [`sidebar.js`](app/static/js/sidebar.js) (sidebar collapse & drawer), [`column.js`](app/static/js/column.js) (inline column edit), [`custom_fields.js`](app/static/js/custom_fields.js) (modal options), and [`kanban.js`](app/static/js/kanban.js) (Sortable.js drag-and-drop & canvas drag-to-scroll panning).
+  - Cleaned up [`app/templates/base.html`](app/templates/base.html), [`app/templates/board/index.html`](app/templates/board/index.html), and [`app/templates/partials/custom_field_modal.html`](app/templates/partials/custom_field_modal.html) by removing all inline CSS and JS blocks.
 - **Datetime Selection for Card Due Dates**:
   - Updated card modal due date control in [`app/templates/partials/card_modal.html`](app/templates/partials/card_modal.html) from standard date picker (`<input type="date">`) to HTML5 datetime picker (`<input type="datetime-local">`) formatted as `%Y-%m-%dT%H:%M`, enabling full date and time selection for task deadlines.
   - Updated card badge rendering in [`app/templates/partials/columns_container.html`](app/templates/partials/columns_container.html) to display time along with the date (`%b %d, %H:%M`).

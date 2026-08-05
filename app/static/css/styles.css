@@ -1,0 +1,49 @@
+/* Custom Styles & Animation Utilities for Trilho */
+
+/* Flexible Contracting Sidebar Styles */
+#main-sidebar {
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#main-sidebar.sidebar-contracted {
+    width: 4.5rem !important; /* 72px contracted width */
+}
+
+#main-sidebar.sidebar-contracted .sidebar-hide-contracted {
+    display: none !important;
+}
+
+#main-sidebar.sidebar-contracted .sidebar-center-contracted {
+    justify-content: center !important;
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+}
+
+/* Sortable Dragging Feedback */
+.sortable-ghost {
+    opacity: 0.4 !important;
+}
+
+.sortable-drag {
+    transform: scale(1.03);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+}

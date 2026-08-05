@@ -35,6 +35,17 @@ Exposes standard RESTful JSON endpoints for authentication (`/auth`), boards (`/
 ### 2. Python Web UI (FastAPI + Jinja2 + HTMX)
 Renders modern HTML views using Jinja2 templates. Uses **HTMX** for dynamic content swaps (real-time card filtering, inline column title editing, modal fetching, sub-task toggling, member removal, custom field creation/attachment/detachment) without requiring full page reloads or complex Node.js build pipelines.
 
+### 3. Modular Static Assets Architecture (`app/static/`)
+All presentation styling and client-side JavaScript logic are strictly separated from Jinja2 templates into dedicated static assets mounted under `/static`:
+- **CSS Stylesheet (`app/static/css/styles.css`):** Houses all custom styling, responsive sidebar collapse animations (`#main-sidebar.sidebar-contracted`), dark theme custom scrollbars, and Sortable drag-and-drop ghost/drag visual feedback classes.
+- **Client-Side JS Modules (`app/static/js/`):**
+  - [`app.js`](file:///c:/Users/Danilo/code/trilho_python/app/static/js/app.js): Handles Lucide icon re-rendering, save status toast notifications (`showSaveStatus`), and global HTMX lifecycle listeners (`htmx:afterSwap`, `htmx:beforeOnLoad`).
+  - [`sidebar.js`](file:///c:/Users/Danilo/code/trilho_python/app/static/js/sidebar.js): Manages desktop sidebar contraction state with `localStorage` persistence (`sidebar_contracted`) and mobile off-canvas drawer toggle with backdrop overlay.
+  - [`column.js`](file:///c:/Users/Danilo/code/trilho_python/app/static/js/column.js): Provides inline column title editing controls (`enableColumnTitleEdit`, `cancelColumnTitleEdit`) and tracks dragging state (`window.isColumnDragging`).
+  - [`custom_fields.js`](file:///c:/Users/Danilo/code/trilho_python/app/static/js/custom_fields.js): Handles dynamic custom field modal options toggles (`toggleSelectOptions`) and choice input additions (`addSelectOptionInput`).
+  - [`kanban.js`](file:///c:/Users/Danilo/code/trilho_python/app/static/js/kanban.js): Encapsulates **Sortable.js** horizontal column and vertical card drag-and-drop reordering with async `PATCH` REST API persistence, as well as drag-to-scroll canvas panning (`initDragToScroll`).
+- **Clean HTML Templates (`app/templates/`):** All Jinja2 templates (`base.html`, `board/index.html`, `partials/custom_field_modal.html`) are 100% free of inline `<style>` and `<script>` tags, referencing external static assets cleanly.
+
 ### 3. Custom Field Management System
 - **User-Scoped Custom Field Library:** Custom fields are defined at the `User` level (`user_id`), enabling any user to attach their custom fields (`text`, `number`, `select`) across any board they belong to or own.
 - **Dynamic Select Items:** When defining a `select` custom field, dynamic text inputs allow adding custom choice options (`options`).
