@@ -21,6 +21,7 @@ This file serves as the primary context configuration for AI coding agents worki
 - Memory Log: `docs/memory/CHANGELOG_MEMORY.md`
 - System State: `docs/memory/PROJECT_STATE.md`
 - Directives: `docs/memory/USER_DIRECTIVES.md`
+- Token Usage Log: `docs/memory/TOKEN_USAGE.md`
 
 ## ⚠️ Important Rules for AI Agents
 1. **Relative Pathing Only:** Never use hardcoded absolute file paths in documentation, code comments, or memory files (except local `.env`). Refer to files relatively (e.g., `'AGENTS.md'`, `'docs/memory/PROJECT_STATE.md'`).

@@ -9,6 +9,9 @@ Chronological record of major technical milestones, architectural updates, and c
   - Updated card badge rendering in [`app/templates/partials/columns_container.html`](app/templates/partials/columns_container.html) to display time along with the date (`%b %d, %H:%M`).
 - **Automatic Documentation & Memory Maintenance Directive**:
   - Updated [`AGENTS.md`](AGENTS.md) and [`docs/memory/USER_DIRECTIVES.md`](docs/memory/USER_DIRECTIVES.md) to mandate that AI agents automatically update project documentation (`README.md`, `docs/*`) and memory logs (`docs/memory/*`) on every significant code or architectural change.
+- **Token Usage Counter & Ledger**:
+  - Created [`tools/token_counter.py`](tools/token_counter.py) Python utility to count tokens across codebase files and record session usage broken down by task category and AI model.
+  - Created [`docs/memory/TOKEN_USAGE.md`](docs/memory/TOKEN_USAGE.md) project memory log tracking cumulative prompt tokens, completion tokens, and estimated cost in USD.
 
 ## [1.1.0] - 2026-08-03
 ### Added & Improved
