@@ -1,3 +1,4 @@
+from typing import List
 from beanie import PydanticObjectId
 from fastapi import APIRouter, Depends, HTTPException, status
 from app.api.v1.deps import get_current_user
@@ -8,6 +9,29 @@ from app.models.user import User
 from app.schemas.column import ColumnCreate, ColumnMove, ColumnOut, ColumnUpdate
 
 router = APIRouter(prefix="/columns", tags=["Columns"])
+
+@router.get("/", response_model=List[ColumnOut])
+async def list_columns(board_id: str, current_user: User = Depends(get_current_user)):
+    """Lists all columns for a specific board sorted by order."""
+    try:
+        board = await Board.get(PydanticObjectId(board_id))
+    except Exception:
+        board = None
+    if not board:
+        raise HTTPException(status_code=404, detail="Board not found")
+    
+    columns = await Column.find(Column.board_id.id == board.id).sort(Column.order).to_list()
+    return [
+        ColumnOut(
+            id=str(col.id),
+            board_id=str(board.id),
+            title=col.title,
+            order=col.order,
+            created_at=col.created_at
+        )
+        for col in columns
+    ]
+
 
 @router.post("/", response_model=ColumnOut, status_code=status.HTTP_201_CREATED)
 async def create_column(column_in: ColumnCreate, current_user: User = Depends(get_current_user)):

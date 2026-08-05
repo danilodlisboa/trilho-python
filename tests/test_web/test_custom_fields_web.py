@@ -22,9 +22,10 @@ async def get_web_client_with_board_card(async_client: AsyncClient, email: str =
     board_id = str(create_board_res.url).split("/board/")[-1]
 
     # Create Column
-    col_res = await async_client.post(f"/columns/add?board_id={board_id}", data={
+    col_res = await async_client.post("/columns/create", data={
+        "board_id": board_id,
         "title": "Testing Column"
-    }, headers={"HX-Request": "true"})
+    }, follow_redirects=True)
     assert col_res.status_code == 200
 
     # Get Card ID from board page

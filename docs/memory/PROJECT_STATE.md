@@ -3,7 +3,7 @@
 Current architecture, active components, data models, and system status for **Trilho**.
 
 ## System Status
-- **Status:** Active, security hardened, deployed to GCP Cloud Run, and verified with 16/16 passing tests.
+- **Status:** Active, security hardened, deployed to GCP Cloud Run, and verified with 23/23 passing tests.
 - **Database:** MongoDB Atlas (`mongodb+srv://...`) via Motor async driver & Beanie ODM with `certifi` TLS CA configuration.
 - **Framework:** FastAPI (`^0.115.0`) with Jinja2 & HTMX presentation layer.
 - **Security:** Strict production `SECRET_KEY` validation, secure cookies (`secure=_is_production`), `CORSMiddleware`, disabled `/docs` & `/redoc` in production, non-root Docker execution (`appuser:10001`), **Owner-Only Board Editing & Deletion Enforcement (`403 Forbidden`)**, **Confirmed Board Member Card Assignee Restrictions (`400 Bad Request`)**.

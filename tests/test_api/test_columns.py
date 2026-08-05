@@ -21,11 +21,10 @@ async def setup_board_with_columns(async_client: AsyncClient, email: str = "colu
     }, headers=headers)
     board_id = board_res.json()["id"]
 
-    col1 = await async_client.post("/api/v1/columns/", json={"board_id": board_id, "title": "To Do"}, headers=headers)
-    col2 = await async_client.post("/api/v1/columns/", json={"board_id": board_id, "title": "In Progress"}, headers=headers)
-    col3 = await async_client.post("/api/v1/columns/", json={"board_id": board_id, "title": "Done"}, headers=headers)
+    cols_res = await async_client.get(f"/api/v1/columns/?board_id={board_id}", headers=headers)
+    col_ids = [col["id"] for col in cols_res.json()]
 
-    return headers, board_id, [col1.json()["id"], col2.json()["id"], col3.json()["id"]]
+    return headers, board_id, col_ids
 
 @pytest.mark.asyncio
 async def test_create_and_update_column(async_client: AsyncClient):
@@ -39,7 +38,7 @@ async def test_create_and_update_column(async_client: AsyncClient):
     assert res.status_code == 201
     data = res.json()
     assert data["title"] == "In Review"
-    assert data["order"] == 3
+    assert data["order"] == len(col_ids)
 
     col_id = data["id"]
 
@@ -53,7 +52,7 @@ async def test_create_and_update_column(async_client: AsyncClient):
 @pytest.mark.asyncio
 async def test_move_column_order(async_client: AsyncClient):
     headers, board_id, col_ids = await setup_board_with_columns(async_client, "move_col@trilho.com")
-    col1_id, col2_id, col3_id = col_ids
+    col1_id, col2_id, col3_id = col_ids[:3]
 
     # Move 'Done' (col3, initial order 2) to the front (order 0)
     move_res = await async_client.patch(f"/api/v1/columns/{col3_id}/move", json={

@@ -20,6 +20,11 @@ Chronological record of major technical milestones, architectural updates, and c
   - Fixed HTMX target error by setting `hx-target="#card-modal"` and `hx-swap="outerHTML"` on forms and attach/detach buttons in [`app/templates/partials/custom_field_modal.html`](app/templates/partials/custom_field_modal.html) and [`app/templates/partials/card_modal.html`](app/templates/partials/card_modal.html).
   - Implemented REST integration tests in [`tests/test_api/test_custom_fields.py`](tests/test_api/test_custom_fields.py) and Web UI HTMX lifecycle tests in [`tests/test_web/test_custom_fields_web.py`](tests/test_web/test_custom_fields_web.py).
   - Added custom fields badges rendering on board card items in [`app/templates/partials/columns_container.html`](app/templates/partials/columns_container.html), displaying attached custom field names and values directly on Kanban board cards.
+- **Test Suite & API Route Fixes**:
+  - Added missing `GET /api/v1/columns/?board_id={board_id}` (`list_columns`) endpoint to [`app/api/v1/columns.py`](app/api/v1/columns.py).
+  - Updated `setup_test_database` fixture in [`tests/conftest.py`](tests/conftest.py) to drop/clear MongoDB collections between test runs for complete test isolation.
+  - Updated `setup_board_with_columns` helper and fixed `col_ids[:3]` tuple unpacking in [`tests/test_api/test_columns.py`](tests/test_api/test_columns.py).
+  - Corrected column creation Web form route in [`tests/test_web/test_custom_fields_web.py`](tests/test_web/test_custom_fields_web.py) from `/columns/add?board_id=` to `/columns/create` with form payload and redirect following.
 - **Mandatory Comprehensive Testing Directive**:
   - Updated [`AGENTS.md`](AGENTS.md) and [`docs/memory/USER_DIRECTIVES.md`](docs/memory/USER_DIRECTIVES.md) to mandate that AI agents must write and verify all project test suite types (`test_api` and `test_web`) for any new feature or critical feature modification.
 
