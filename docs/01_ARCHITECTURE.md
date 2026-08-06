@@ -37,9 +37,13 @@ Renders modern HTML views using Jinja2 templates. Uses **HTMX** for dynamic cont
 
 ### 3. Modular Static Assets Architecture (`app/static/`)
 All presentation styling and client-side JavaScript logic are strictly separated from Jinja2 templates into dedicated static assets mounted under `/static`:
-- **CSS Stylesheet (`app/static/css/styles.css`):** Houses all custom styling, responsive sidebar collapse animations (`#main-sidebar.sidebar-contracted`), dark theme custom scrollbars, and Sortable drag-and-drop ghost/drag visual feedback classes.
+- **CSS Stylesheet (`app/static/css/styles.css`):** Houses all custom styling, responsive sidebar collapse animations (`#main-sidebar.sidebar-contracted`), dark theme custom scrollbars, Sortable drag-and-drop ghost/drag visual feedback classes, and `.submitting` button glow pulse animations (`@keyframes btn-save-pulse`).
 - **Client-Side JS Modules (`app/static/js/`):**
-  - [`app.js`](file:///c:/Users/Danilo/code/trilho_python/app/static/js/app.js): Handles Lucide icon re-rendering, save status toast notifications (`showSaveStatus`), and global HTMX lifecycle listeners (`htmx:afterSwap`, `htmx:beforeOnLoad`).
+  - [`app.js`](file:///c:/Users/Danilo/code/trilho_python/app/static/js/app.js): Handles Lucide icon re-rendering, save status toast notifications (`showSaveStatus`), global HTMX lifecycle listeners (`htmx:afterSwap`, `htmx:beforeOnLoad`), and **Universal Double-Click Guard & Button Loading**:
+    - Listens globally to `submit` and `htmx:beforeRequest` events to intercept all form submissions and standalone HTMX action buttons (`hx-post`, `hx-delete`, `hx-get`).
+    - Prevents duplicate requests by setting `dataset.submitting = "true"` and disabling buttons immediately on click.
+    - Inspects `data-loading="..."` attributes to inject animated SVG spinners and transition button text during server processing.
+    - Resets button state and restores original HTML content upon request completion (`htmx:afterRequest` & `htmx:responseError`).
   - [`sidebar.js`](file:///c:/Users/Danilo/code/trilho_python/app/static/js/sidebar.js): Manages desktop sidebar contraction state with `localStorage` persistence (`sidebar_contracted`) and mobile off-canvas drawer toggle with backdrop overlay.
   - [`column.js`](file:///c:/Users/Danilo/code/trilho_python/app/static/js/column.js): Provides inline column title editing controls (`enableColumnTitleEdit`, `cancelColumnTitleEdit`) and tracks dragging state (`window.isColumnDragging`).
   - [`custom_fields.js`](file:///c:/Users/Danilo/code/trilho_python/app/static/js/custom_fields.js): Handles dynamic custom field modal options toggles (`toggleSelectOptions`) and choice input additions (`addSelectOptionInput`).

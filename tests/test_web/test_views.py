@@ -109,6 +109,8 @@ async def test_web_card_main_and_internal_props(async_client: AsyncClient):
         modal_res = await client.get(f"/cards/{card_id}/modal")
         assert modal_res.status_code == 200
         assert "Sub-task Checklist" in modal_res.text
+        assert 'data-loading="Saving..."' in modal_res.text
+        assert 'id="save-card-btn"' in modal_res.text
 
         # 4. Web Edit Main Props (title & priority & description)
         update_web_res = await client.post(f"/cards/{card_id}/update", data={

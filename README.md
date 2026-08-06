@@ -32,6 +32,7 @@ The project includes a **decoupled REST API** (`/api/v1/...`) with auto-generate
 - 🔍 **Real-Time Filters & Search:** Dynamic card filtering by title, description, priority (High/Medium/Low), and assignee.
 - 📝 **Card Detail Modal:** Inline title & description editing, priority selector, due date & time picker (`<input type="datetime-local">`), interactive checklist with live progress bar ("2/5 completed"), assignee selector (restricted to accepted members), and deletion modal.
 - 🎨 **Modular Static Assets Architecture:** Complete separation of presentation styling (`app/static/css/styles.css`) and client-side JavaScript (`app/static/js/` modules: `app.js`, `sidebar.js`, `column.js`, `custom_fields.js`, `kanban.js`) out of Jinja2 HTML templates.
+- 🛡️ **Universal Double-Click Guard & Button Loading System:** Global event listeners in `app.js` (`submit` & `htmx:beforeRequest`) protecting all form submit buttons and standalone HTMX action buttons (`hx-post`, `hx-delete`, etc.) against duplicate clicks, with automated spinner injection and `data-loading="..."` state transitions.
 - 📑 **Collapsible Sidebar Navigation:** "Trilho" logo, collapsible desktop sidebar (`w-4.5rem` icon mode with state persistence), off-canvas mobile drawer with hamburger toggle, board switching, "Pending Invitations" section, "Create New Board" modal, and active board member management.
 
 ---

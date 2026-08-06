@@ -47,3 +47,40 @@
     transform: scale(1.03);
     box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
 }
+
+/* HTMX Loading State Helpers & Animations */
+.htmx-indicator {
+    display: none !important;
+}
+
+.htmx-request .htmx-indicator,
+.htmx-request.htmx-indicator {
+    display: inline-block !important;
+}
+
+.htmx-request .htmx-indicator-hide,
+.htmx-request.htmx-indicator-hide {
+    display: none !important;
+}
+
+/* Save Card & Create Board Button Glow Animation during submit */
+.htmx-request#save-card-btn,
+.htmx-request #save-card-btn,
+#btn-create-board.submitting,
+.submitting#btn-create-board {
+    animation: btn-save-pulse 1.2s ease-in-out infinite alternate;
+    background-color: #4f46e5 !important; /* Indigo 600 */
+    pointer-events: none !important;
+}
+
+@keyframes btn-save-pulse {
+    0% {
+        box-shadow: 0 0 8px rgba(99, 102, 241, 0.4);
+        transform: scale(0.98);
+    }
+    100% {
+        box-shadow: 0 0 22px rgba(99, 102, 241, 0.85);
+        transform: scale(1);
+    }
+}
+

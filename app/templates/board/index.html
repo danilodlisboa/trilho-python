@@ -36,7 +36,8 @@
                     class="flex items-center justify-between mb-3 text-xs font-semibold text-slate-400 uppercase tracking-wider sidebar-center-contracted">
                     <span class="sidebar-hide-contracted">Your Boards</span>
                     <button onclick="document.getElementById('create-board-modal').classList.remove('hidden')"
-                        class="p-1 hover:text-indigo-400 transition-colors" title="Create New Board">
+                        class="p-1 text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10 hover:scale-110 active:scale-90 rounded-lg transition-all duration-200 flex items-center justify-center shrink-0"
+                        title="Create New Board">
                         <i data-lucide="plus" class="w-4 h-4"></i>
                     </button>
                 </div>
@@ -304,25 +305,39 @@
 
 <!-- Create Board Modal -->
 <div id="create-board-modal"
-    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
-        <h3 class="text-lg font-bold text-white mb-4">Create New Board</h3>
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-fade-in">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div class="flex items-center gap-2">
+                <div class="p-2 bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 rounded-xl">
+                    <i data-lucide="kanban" class="w-5 h-5"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white">Create New Board</h3>
+            </div>
+            <button type="button" onclick="document.getElementById('create-board-modal').classList.add('hidden')"
+                class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
         <form action="/board/create" method="POST" class="space-y-4">
             <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1">Board Title</label>
                 <input type="text" name="title" required placeholder="e.g. Q4 Marketing Strategy"
-                    class="w-full px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-indigo-500">
+                    class="w-full px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-indigo-500 transition-colors">
             </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1">Description (Optional)</label>
                 <textarea name="description" rows="3" placeholder="Board purpose and goals..."
-                    class="w-full px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-indigo-500"></textarea>
+                    class="w-full px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-indigo-500 transition-colors"></textarea>
             </div>
             <div class="flex justify-end gap-3 pt-2">
                 <button type="button" onclick="document.getElementById('create-board-modal').classList.add('hidden')"
                     class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-sm font-semibold hover:bg-slate-700 transition-colors">Cancel</button>
-                <button type="submit"
-                    class="px-5 py-2 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-500 transition-colors">Create</button>
+                <button id="btn-create-board" type="submit" data-loading="Creating..."
+                    class="relative px-5 py-2 bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white rounded-xl text-sm font-semibold transition-all duration-200 shadow-md shadow-indigo-500/20 hover:shadow-indigo-500/35 flex items-center justify-center gap-2 group disabled:opacity-75 disabled:pointer-events-none disabled:cursor-not-allowed">
+                    <i data-lucide="plus-circle" class="w-4 h-4 transition-transform group-hover:scale-110"></i>
+                    <span>Create Board</span>
+                </button>
             </div>
         </form>
     </div>

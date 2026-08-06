@@ -11,7 +11,7 @@
                     </div>
                 </div>
                 
-                <button type="button" onclick="document.getElementById('card-modal').remove()" class="p-2 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-xl transition-colors">
+                <button type="button" onclick="document.getElementById('card-modal').remove()" class="p-2 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-xl transition-colors disabled:opacity-50 disabled:pointer-events-none">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -122,13 +122,14 @@
 
             <!-- Modal Footer -->
             <div class="p-4 bg-slate-950 border-t border-slate-800 flex items-center justify-between">
-                <button type="button" hx-delete="/cards/{{ card.id }}" hx-confirm="Are you sure you want to delete card '{{ card.title }}'?" class="px-4 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-xl text-sm font-semibold transition-colors flex items-center gap-1.5">
+                <button type="button" hx-delete="/cards/{{ card.id }}" hx-confirm="Are you sure you want to delete card '{{ card.title }}'?" class="px-4 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-xl text-sm font-semibold transition-colors flex items-center gap-1.5 disabled:opacity-50 disabled:pointer-events-none">
                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                     <span>Delete Card</span>
                 </button>
 
-                <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-semibold transition-colors">
-                    Close & Save
+                <button id="save-card-btn" type="submit" data-loading="Saving..." class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white rounded-xl text-sm font-semibold transition-all duration-200 shadow-md shadow-indigo-500/20 hover:shadow-indigo-500/35 flex items-center justify-center gap-2 group disabled:opacity-75 disabled:pointer-events-none disabled:cursor-not-allowed">
+                    <i data-lucide="check" class="w-4 h-4 transition-transform group-hover:scale-110"></i>
+                    <span>Close & Save</span>
                 </button>
             </div>
         </form>

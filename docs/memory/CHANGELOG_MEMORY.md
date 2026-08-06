@@ -4,6 +4,11 @@ Chronological record of major technical milestones, architectural updates, and c
 
 ## [1.2.0] - 2026-08-05
 ### Added & Improved
+- **Global Submit Button & Standalone HTMX Button Double-Click Guard (`app.js` & `data-loading`)**:
+  - Extended global event handling in [`app/static/js/app.js`](app/static/js/app.js) with `htmx:beforeRequest` and `submit` listeners, protecting **ALL buttons in the application** (both form submit buttons and standalone HTMX action buttons like `hx-delete`, `hx-post`, `hx-get`) against duplicate clicks.
+  - Automatically disables triggered buttons, injects animated SVG spinners, updates `data-loading="..."` text, and resets state upon completion (`htmx:afterRequest` / `htmx:responseError`).
+  - Simplified template markup in [`app/templates/partials/card_modal.html`](app/templates/partials/card_modal.html) and [`app/templates/board/index.html`](app/templates/board/index.html).
+  - Updated Web UI integration tests in [`tests/test_web/test_views.py`](tests/test_web/test_views.py).
 - **Header Board Title Inline Edit Redirect Fix**:
   - Fixed `update_board_title_web` in [`app/web/board.py`](app/web/board.py) to return a `RedirectResponse(url=f"/board/{board_id}", status_code=status.HTTP_303_SEE_OTHER)` instead of returning a single HTML `<h1 ...>` element, preventing standard form submissions (`onchange="this.form.submit()"`) from navigating to a blank fragment page at `/board/{board_id}/title`.
   - Added Web UI integration test coverage in [`tests/test_web/test_views.py`](tests/test_web/test_views.py).
