@@ -29,3 +29,7 @@ __pycache__/
 *.pyo
 *.pyd
 .uv/
+
+# Docs
+docs/
+*.md
